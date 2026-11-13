@@ -6,12 +6,15 @@
 #include "PID.h"
 #include "gray_8way.h"
 
-#define MOTOR_PWM_TURN 48151 // 电机最小转弯速度
+#define MOTOR_PWM_TURN 0.75f // 电机最小转弯速度
+
+// 电机寻路初始化
+void Motor_PathFind_Init(PID_t *pid_left, PID_t *pid_right);
 
 // 电机Pos-PID自动控制
 // pos > 0：黑线偏右，机器人应向右修正
 // pos < 0：黑线偏左，机器人应向左修正
-void Motor_PosPIDControl(float pos, PID_t *pid_left, PID_t *pid_right);
+void Motor_PosPIDControl(float pos);
 
 // 电机前进控制模式
 void Motor_Forward(void);

@@ -2,11 +2,15 @@
 
 void start(void)
 {
-    PID_t pid_motor; // 电机PID
+    PID_t pid_motor_left, pid_motor_right; // 电机PID
+
+    PID_Init(&pid_motor_left, 1.0f, 0.0f, 0.0f, 0.1f, 0.125f, 1.0f, MOTOR_MIN, 1.0f);
+    PID_Init(&pid_motor_right, 1.0f, 0.0f, 0.0f, 0.1f, 0.125f, 1.0f, MOTOR_MIN, 1.0f);
 
     // 初始化
     OLED_Init();
     Motor_Init();
+    Motor_PathFind_Init(&pid_motor_left, &pid_motor_right);
 
     // 进入菜单主循环
     Menu_Run();

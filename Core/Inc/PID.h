@@ -23,6 +23,10 @@ typedef struct
 // 详见 PID_t
 void PID_Init(PID_t *pid, float kp, float ki, float kd, float min_err, float d_alpha, float i_max, float min_out, float max_out);
 
+// PID计算
+// val        当前值
+// val_target 目标值
+// return     控制量
 float PID(PID_t *pid, float val, float val_target);
 
 #endif /* __PID_H */

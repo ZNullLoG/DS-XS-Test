@@ -12,10 +12,6 @@ void item0(void)
     float pos;                 // 质心偏移量
     uint8_t count;             // 探头计数值
     uint8_t count_old;         // 探头计数值(旧)
-    PID_t pid_left, pid_right; // 电机寻路PID参数
-
-    PID_Init(&pid_left, 0.5, 0.1, 0.05, 0.01, 0.9, 100, 10, 100);
-    PID_Init(&pid_right, 0.5, 0.1, 0.05, 0.01, 0.9, 100, 10, 100);
 
     OLED_ShowString(16, 48, "P:0, M:0");
 
@@ -76,7 +72,7 @@ void item0(void)
             count_old = count;
         }
 
-        Motor_PosPIDControl(pos, &pid_left, &pid_right);
+        Motor_PosPIDControl(pos);
     }
 
     // 转向
@@ -100,10 +96,10 @@ void item0(void)
 
     // 前进直到离开红线
     Motor_Forward();
-    while (count = 0)
+    while (count == 0)
     {
         Gray_toPos(&pos, &count);
-        Motor_PosPIDControl(pos, &pid_left, &pid_right);
+        Motor_PosPIDControl(pos);
     }
 
     // 前进直到碰触黑线
@@ -111,7 +107,7 @@ void item0(void)
     {
         Gray_toPos(&pos, &count);
         pos = -pos; // 反转质心以躲离黑线
-        Motor_PosPIDControl(pos, &pid_left, &pid_right);
+        Motor_PosPIDControl(pos);
     }
 
     // 停车5s
@@ -124,12 +120,12 @@ void item0(void)
     // 回到主道
     Motor_Backward();
     Gray_toPos(&pos, &count);
-    Motor_PosPIDControl(pos, &pid_left, &pid_right);
+    Motor_PosPIDControl(pos);
     HAL_Delay(50);
     while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);
-        Motor_PosPIDControl(pos, &pid_left, &pid_right);
+        Motor_PosPIDControl(pos);
     }
 
     // 转向
@@ -156,7 +152,7 @@ void item0(void)
     while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);
-        Motor_PosPIDControl(pos, &pid_left, &pid_right);
+        Motor_PosPIDControl(pos);
     }
 
     // 停车

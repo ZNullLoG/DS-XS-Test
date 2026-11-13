@@ -2,7 +2,18 @@
 
 static uint8_t motor_mode = 0;
 
-void Motor_PosPIDControl(float pos, PID_t *pid_left, PID_t *pid_right)
+static PID_t *_pid_left;
+static PID_t *_pid_right;
+
+void Motor_PathFind_Init(PID_t *pid_left, PID_t *pid_right)
+{
+    _pid_left = pid_left;
+    _pid_right = pid_right;
+
+    Motor_Stop();
+}
+
+void Motor_PosPIDControl(float pos)
 {
     float left;
     float right;
@@ -11,8 +22,8 @@ void Motor_PosPIDControl(float pos, PID_t *pid_left, PID_t *pid_right)
         pos = -pos;
 
     // 在基准速度上叠加差速修正，保持两轮同向前进
-    left = (float)MOTOR_PWM_BASE + PID(pid_left, 0.0f, pos);
-    right = (float)MOTOR_PWM_BASE - PID(pid_right, 0.0f, pos);
+    left = (float)MOTOR_BASE + PID(_pid_left, pos, 0);
+    right = (float)MOTOR_BASE - PID(_pid_right, pos, 0);
 
     Motor_SetPWM(left, right);
 }
@@ -47,5 +58,5 @@ void Motor_Turn_right(void)
 
 void Motor_Stop(void)
 {
-    Motor_SetPWM(0, 0);
+    Motor_SetPWM(0.0f, 0.0f);
 }

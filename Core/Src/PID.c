@@ -40,7 +40,7 @@ float PID(PID_t *pid, float val, float val_target)
 
   // 微分项
   d_out = pid->kd * (err - pid->err_old);
-  d_out = d_out * pid->d_alpha + (1 - pid->d_alpha) * pid->d_old;
+  d_out = (1 - pid->d_alpha) * d_out + pid->d_alpha * pid->d_old;
   pid->d_old = d_out;
 
   // 输出计算
