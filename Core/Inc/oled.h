@@ -2,7 +2,6 @@
 #define __OLED_H
 
 #include "main.h"
-#include "delay_us.h"
 
 #define OLED_SCLK_Clr()                                                      \
     {                                                                        \

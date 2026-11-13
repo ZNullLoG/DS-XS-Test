@@ -1,13 +1,13 @@
 #include "PID.h"
 
-void PID_Init(PID_t *pid, float kp, float ki, float kd, float min_err, float d_alpha, float i_max, float min_out, float max_out)
+void PID_Init(PID_t *pid, float kp, float ki, float kd, float min_err, float i_max, float d_alpha, float min_out, float max_out)
 {
   pid->kp = kp;
   pid->ki = ki;
   pid->kd = kd;
   pid->min_err = min_err;
-  pid->d_alpha = d_alpha;
   pid->i_max = i_max;
+  pid->d_alpha = d_alpha;
   pid->min_out = min_out;
   pid->max_out = max_out;
 

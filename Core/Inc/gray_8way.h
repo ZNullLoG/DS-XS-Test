@@ -3,7 +3,7 @@
 
 #include "main.h"
 
-// 8路引脚信息，详见 C_Read(void)
+// 8路引脚信息
 typedef uint8_t Gray_Pin_t;
 
 // 获取探头信息
