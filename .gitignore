@@ -1,0 +1,29 @@
+# Keil MDK build output
+MDK-ARM/Test/
+MDK-ARM/DebugConfig/
+MDK-ARM/*.uvguix.*
+MDK-ARM/JLinkLog.txt
+MDK-ARM/*.scvd
+
+# Debugger / RTE per-user files
+MDK-ARM/RTE/**/*.dbgconf
+
+# Common build artifacts
+*.o
+*.d
+*.crf
+*.axf
+*.hex
+*.bin
+*.elf
+*.map
+*.lst
+*.lnp
+*.dep
+*.__i
+*.bak
+*.log
+
+# OS / editor
+Thumbs.db
+.DS_Store

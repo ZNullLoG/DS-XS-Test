@@ -1,0 +1,12 @@
+{
+    "cSpell.words": [
+        "GPIO",
+        "htim",
+        "OLED",
+        "Posi",
+        "SCLK",
+        "SDIN",
+        "WKUP"
+    ],
+    "C_Cpp.default.compilerPath": ""
+}
