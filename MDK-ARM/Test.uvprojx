@@ -459,6 +459,11 @@
               <FileType>1</FileType>
               <FilePath>..\Core\Src\item\item0.c</FilePath>
             </File>
+            <File>
+              <FileName>item1.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Core\Src\item\item1.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
