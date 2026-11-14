@@ -5,13 +5,13 @@
 
 void item0(void)
 {
-    uint8_t P = 0;             // 位置参数，范围 0~8, 单数左，双数右
-    uint8_t exit_mode = 0;     // 退出模式标志，0：未退出，1：退出
-    uint8_t i;                 // 循环计数器
-    Gray_Pin_t gray_pin;       // 探头信息
-    float pos;                 // 质心偏移量
-    uint8_t count;             // 探头计数值
-    uint8_t count_old;         // 探头计数值(旧)
+    uint8_t P = 0;         // 位置参数，范围 0~8, 单数左，双数右
+    uint8_t exit_mode = 0; // 退出模式标志，0：未退出，1：退出
+    uint8_t i;             // 循环计数器
+    Gray_Pin_t gray_pin;   // 探头信息
+    float pos;             // 质心偏移量
+    uint8_t count;         // 探头计数值
+    uint8_t count_old;     // 探头计数值(旧)
 
     OLED_ShowString(16, 48, "P:0, M:0");
 
@@ -103,11 +103,14 @@ void item0(void)
     }
 
     // 前进直到碰触黑线
+    Motor_PosPIDControl(0);
     while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);
+        /*
         pos = -pos; // 反转质心以躲离黑线
         Motor_PosPIDControl(pos);
+        */
     }
 
     // 停车5s
@@ -119,8 +122,7 @@ void item0(void)
 
     // 回到主道
     Motor_Backward();
-    Gray_toPos(&pos, &count);
-    Motor_PosPIDControl(pos);
+    Motor_PosPIDControl(0);
     HAL_Delay(50);
     while (count < Gray_MAX)
     {
