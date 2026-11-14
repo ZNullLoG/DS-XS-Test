@@ -22,32 +22,32 @@ void Motor_Init(void)
     HAL_TIM_Base_Start(&Encoder_MR);
 }
 
-void Motor_SetPWM(float pwm_left, float pwm_right)
+void Motor_Speed(float left, float right)
 {
     // 限制PWM范围
-    if (pwm_left > 1.0f)
+    if (left > 1.0f)
     {
-        pwm_left = 1.0f;
+        left = 1.0f;
     }
-    else if (pwm_left < MOTOR_MIN)
+    else if (left < MOTOR_MIN)
     {
-        pwm_left = 0.0f;
+        left = 0.0f;
     }
 
-    if (pwm_right > 1.0f)
+    if (right > 1.0f)
     {
-        pwm_right = 1.0f;
+        right = 1.0f;
     }
-    else if (pwm_right < MOTOR_MIN)
+    else if (right < MOTOR_MIN)
     {
-        pwm_right = 0.0f;
+        right = 0.0f;
     }
 
     // 设置左电机PWM
-    __HAL_TIM_SET_COMPARE(&PWM_Motor, TIM_CHANNEL_1, pwm_left*MOTOR_PWM_MAX);
+    __HAL_TIM_SET_COMPARE(&PWM_Motor, TIM_CHANNEL_1, left*MOTOR_PWM_MAX);
 
     // 设置右电机PWM
-    __HAL_TIM_SET_COMPARE(&PWM_Motor, TIM_CHANNEL_2, pwm_right*MOTOR_PWM_MAX);
+    __HAL_TIM_SET_COMPARE(&PWM_Motor, TIM_CHANNEL_2, right*MOTOR_PWM_MAX);
 }
 
 int16_t Motor_GetLeftEncoderCount(void)

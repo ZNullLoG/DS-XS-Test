@@ -37,9 +37,9 @@ extern TIM_HandleTypeDef htim9;
 void Motor_Init(void);
 
 // 设置电机PWM
-// pwm_left  左电机PWM值
-// pwm_right 右电机PWM值
-void Motor_SetPWM(float pwm_left, float pwm_right);
+// left  左电机值 0.0-1.0
+// right 右电机值 0.0-1.0
+void Motor_Speed(float left, float right);
 
 // 获取左电机编码器计数值
 int16_t Motor_GetLeftEncoderCount(void);

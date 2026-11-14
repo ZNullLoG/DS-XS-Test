@@ -15,17 +15,27 @@ void Motor_PathFind_Init(PID_t *pid_left, PID_t *pid_right)
 
 void Motor_PosPIDControl(float pos)
 {
-    float left;
-    float right;
-
     if (motor_mode)
         pos = -pos;
 
     // 在基准速度上叠加差速修正，保持两轮同向前进
-    left = (float)MOTOR_BASE + PID(_pid_left, pos, 0);
-    right = (float)MOTOR_BASE - PID(_pid_right, pos, 0);
+    Motor_Speed(MOTOR_BASE + PID(_pid_left, pos, 0), MOTOR_BASE + PID(_pid_right, -pos, 0));
+}
 
-    Motor_SetPWM(left, right);
+void Motor_FixLenControl(float len)
+{
+    float encoder_len = 0;
+    Motor_Speed(MOTOR_MIN + PID(_pid_left, 0, 0), MOTOR_MIN + PID(_pid_right, 0, 0)); // 最小精确速度
+
+    Encoder_Get_Left();  // 清零
+    Encoder_Get_Right(); // 清零
+
+    while (encoder_len < len)
+    {
+        encoder_len += (Encoder_Get_Left() + Encoder_Get_Right()) / 2.0f;
+    }
+
+    Motor_Stop();
 }
 
 void Motor_Forward(void)
@@ -46,17 +56,17 @@ void Motor_Turn_left(void)
 {
     Motor_Left_Backward();
     Motor_Right_Forward();
-    Motor_SetPWM(MOTOR_PWM_TURN, MOTOR_PWM_TURN);
+    Motor_Speed(MOTOR_PWM_TURN, MOTOR_PWM_TURN);
 }
 
 void Motor_Turn_right(void)
 {
     Motor_Left_Forward();
     Motor_Right_Backward();
-    Motor_SetPWM(MOTOR_PWM_TURN, MOTOR_PWM_TURN);
+    Motor_Speed(MOTOR_PWM_TURN, MOTOR_PWM_TURN);
 }
 
 void Motor_Stop(void)
 {
-    Motor_SetPWM(0.0f, 0.0f);
+    Motor_Speed(0.0f, 0.0f);
 }
