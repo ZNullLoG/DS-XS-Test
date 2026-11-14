@@ -7,8 +7,6 @@
 #include "PID.h"
 
 #define MOTOR_PWM_TURN 0.75f     // 电机最小转弯速度
-#define MOTOR_ENCODER 13         // 电机编码器线数
-#define MOTOR_ENCODER_SIZE 12.0f // 编码器分辨率（cm）
 
 // 电机寻路初始化
 void Motor_PathFind_Init(PID_t *pid_left, PID_t *pid_right);

@@ -50,7 +50,7 @@ void Motor_Speed(float left, float right)
     __HAL_TIM_SET_COMPARE(&PWM_Motor, TIM_CHANNEL_2, right*MOTOR_PWM_MAX);
 }
 
-int16_t Motor_GetLeftEncoderCount(void)
+int16_t Motor_GetLeftEncoder(void)
 {
     int16_t count = __HAL_TIM_GET_COUNTER(&Encoder_ML);
 
@@ -61,7 +61,7 @@ int16_t Motor_GetLeftEncoderCount(void)
     return count;
 }
 
-int16_t Motor_GetRightEncoderCount(void)
+int16_t Motor_GetRightEncoder(void)
 {
     int16_t count = __HAL_TIM_GET_COUNTER(&Encoder_MR);
 
@@ -70,4 +70,14 @@ int16_t Motor_GetRightEncoderCount(void)
     __HAL_TIM_SET_COUNTER(&Encoder_MR, 0); // 读取后清零计数器
 
     return count;
+}
+
+float Motor_GetLeftLen(void)
+{
+    return Motor_GetLeftEncoder() * MOTOR_ENCODER_SIZE;
+}
+
+float Motor_GetRightLen(void)
+{
+    return Motor_GetRightEncoder() * MOTOR_ENCODER_SIZE;
 }

@@ -6,7 +6,6 @@
 void item0(void)
 {
     uint8_t P = 0;       // 位置参数，范围 0~8, 单数左，双数右
-    uint8_t i;           // 循环计数器
     Gray_Pin_t gray_pin; // 探头信息
     float pos;           // 质心偏移量
     uint8_t count;       // 探头计数值

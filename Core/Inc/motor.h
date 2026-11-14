@@ -7,9 +7,11 @@ extern TIM_HandleTypeDef htim2;
 extern TIM_HandleTypeDef htim4;
 extern TIM_HandleTypeDef htim9;
 
-#define MOTOR_PWM_MAX 65535 // 电机最大速度(PWM)
-#define MOTOR_BASE 0.5f     // 电机基础速度
-#define MOTOR_MIN 0.125f    // 电机最小停转速度
+#define MOTOR_PWM_MAX 65535      // 电机最大速度(PWM)
+#define MOTOR_BASE 0.5f          // 电机基础速度
+#define MOTOR_MIN 0.125f         // 电机最小停转速度
+#define MOTOR_ENCODER 13         // 电机编码器线数
+#define MOTOR_ENCODER_SIZE 12.0f // 编码器分辨率（cm）
 
 // 左电机正反转切换
 #define Motor_Left_Forward()                                         \
@@ -42,9 +44,15 @@ void Motor_Init(void);
 void Motor_Speed(float left, float right);
 
 // 获取左电机编码器计数值
-int16_t Motor_GetLeftEncoderCount(void);
+int16_t Motor_GetLeftEncoder(void);
 
 // 获取右电机编码器计数值
-int16_t Motor_GetRightEncoderCount(void);
+int16_t Motor_GetRightEncoder(void);
+
+// 获取左电机编码器步值(cm)
+float Motor_GetLeftLen(void);
+
+// 获取右电机编码器步值(cm)
+float Motor_GetRightLen(void);
 
 #endif /* __MOTOR_H */

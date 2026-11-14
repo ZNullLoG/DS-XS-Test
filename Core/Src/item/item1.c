@@ -55,4 +55,6 @@ void mode1(void)
 
         Motor_PosPIDControl(pos);
     }
+
+    // 超声波检查
 }

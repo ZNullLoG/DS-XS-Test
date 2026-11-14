@@ -27,12 +27,12 @@ void Motor_FixLenControl(float len)
     float encoder_len = 0;
     Motor_Speed(MOTOR_MIN + PID(_pid_left, 0, 0), MOTOR_MIN + PID(_pid_right, 0, 0)); // 最小精确速度
 
-    Encoder_Get_Left();  // 清零
-    Encoder_Get_Right(); // 清零
+    Motor_GetLeftEncoder();  // 清零
+    Motor_GetRightEncoder(); // 清零
 
     while (encoder_len < len)
     {
-        encoder_len += (Encoder_Get_Left() + Encoder_Get_Right()) / 2.0f;
+        encoder_len += (Motor_GetLeftLen() + Motor_GetRightLen()) / 2.0f;
     }
 
     Motor_Stop();
