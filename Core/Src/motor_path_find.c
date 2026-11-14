@@ -24,7 +24,7 @@ void Motor_PosPIDControl(float pos)
 
 void Motor_FixLenControl(float len)
 {
-    float encoder_len = 0;
+    float encoder_len = 0; // 电机编码器步长总数
     Motor_Speed(MOTOR_MIN + PID(_pid_left, 0, 0), MOTOR_MIN + PID(_pid_right, 0, 0)); // 最小精确速度
 
     Motor_GetLeftEncoder();  // 清零
