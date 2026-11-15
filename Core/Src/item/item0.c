@@ -6,7 +6,6 @@
 void item0(void)
 {
     uint8_t P = 0;            // 位置参数，范围 0~8, 单数左，双数右
-    Gray_Pin_t gray_pin;      // 探头信息
     float pos;                // 质心偏移量
     uint8_t count;            // 探头计数值
     uint8_t count_old;        // 探头计数值(旧)
@@ -61,7 +60,6 @@ void item0(void)
     }
 
     // 转向
-    gray_pin = Gray_Read();
     if (P == 0)
     {
         Motor_TurnControl(1);
@@ -97,7 +95,6 @@ void item0(void)
     }
 
     // 转向
-    gray_pin = Gray_Read();
     if (P == 0)
     {
         Motor_TurnControl(-1);
@@ -107,7 +104,7 @@ void item0(void)
         Motor_TurnControl(1);
     }
 
-    // 回到主道
+    // 主道行驶
     while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);

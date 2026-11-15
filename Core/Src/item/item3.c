@@ -5,8 +5,89 @@
 
 void item3(void)
 {
-    Gray_Pin_t gray_pin; // 探头信息
-    float pos;           // 质心偏移量
-    uint8_t count;       // 探头计数值
-    uint8_t count_old;   // 探头计数值(旧)
+    uint8_t P;         // 车位信息：0：无车位 1：左车位 2：右车位
+    float pos;         // 质心偏移量
+    uint8_t count;     // 探头计数值
+    uint8_t count_old; // 探头计数值(旧)
+    uint8_t i;         // 用于循环
+
+    OLED_ShowString(16, 48, "Auto Reset");
+    OLED_Refresh();
+
+    LED2_ON();
+    HAL_Delay(6000); // 延时启动
+    LED2_OFF();
+
+    // 回到主道
+    Motor_Forward();
+    Motor_FixLenControl(5.0f); // 前进5cm
+    while (count < Gray_MAX)
+    {
+        Gray_toPos(&pos, &count);
+        Motor_PosPIDControl(pos);
+    }
+
+    // 转向
+    // 目前为右转优先，可修改，但无必要
+    Motor_TurnControl(1);
+
+    while (P == 0)
+    {
+        Gray_toPos(&pos, &count);
+
+        // 分叉口，仅计数一次
+        if (count > Gray_MAX && count == count_old)
+        {
+            // 超声波检查
+            TODO();
+
+            if (0)
+            {
+                P = 1;
+            }
+            else if (0)
+            {
+                P = 2;
+            }
+            else
+            {
+                P = 0;
+            }
+        }
+        else if (count < Gray_MAX - 2)
+        {
+            count_old = count;
+        }
+
+        Motor_PosPIDControl(pos);
+    }
+
+    // 转向
+    if (P == 1)
+    {
+        Motor_TurnControl(1);
+    }
+    else if (P == 2)
+    {
+        Motor_TurnControl(-1);
+    }
+
+    // 后退直到离开红线
+    Motor_Backward();
+    while (count == 0)
+    {
+        Gray_toPos(&pos, &count);
+        Motor_PosPIDControl(pos);
+    }
+
+    // 后退5cm
+    Motor_FixLenControl(5.0f);
+
+    // 停车
+    for (i = 0; i < 64; i++)
+    {
+        LED3_ON();
+        HAL_Delay(60);
+        LED3_OFF();
+    }
 }

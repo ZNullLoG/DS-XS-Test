@@ -6,7 +6,6 @@
 void item2(void)
 {
     uint8_t P;           // 车位信息：0：无车位 1：左车位 2：右车位
-    Gray_Pin_t gray_pin; // 探头信息
     float pos;           // 质心偏移量
     uint8_t count;       // 探头计数值
     uint8_t count_old;   // 探头计数值(旧)
@@ -53,7 +52,6 @@ void item2(void)
     }
 
     // 转向
-    gray_pin = Gray_Read();
     if (P == 1)
     {
         Motor_TurnControl(1);
