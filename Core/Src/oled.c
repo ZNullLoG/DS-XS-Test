@@ -1,92 +1,59 @@
 #include "oled.h"
 #include "oledfont.h"
 
-uint8_t OLED_GRAM[128][8];
-uint8_t OLED_GRAM_OLD[128][8];
+#define OLED_WIDTH 128
+#define OLED_HEIGHT 64
+#define OLED_PAGES (OLED_HEIGHT / 8)
+#define OLED_SEGMENT_GAP 4 // 刷新时合并小间隔的最大像素数
 
-// 起始信号
-void I2C_Start(void)
+#define OLED_CTRL_CMD 0x00  // 后续字节为命令
+#define OLED_CTRL_DATA 0x40 // 后续字节为显存数据
+
+static uint8_t OLED_GRAM[OLED_PAGES][OLED_WIDTH];     // 显存
+static uint8_t OLED_GRAM_OLD[OLED_PAGES][OLED_WIDTH]; // 显存旧数据
+
+// 向SSD1306发送一次传输，control为控制字节；仅在主循环中调用，使用静态缓冲以节省栈空间
+static void OLED_Transmit(uint8_t control, const uint8_t *data, uint16_t size)
 {
-    OLED_SDIN_Set();
-    OLED_SCLK_Set();
+    static uint8_t buffer[OLED_WIDTH + 1]; // 显存刷新缓冲
+    uint16_t i;
 
-    OLED_SDIN_Clr();
-    OLED_SCLK_Clr();
-}
-
-// 结束信号
-void I2C_Stop(void)
-{
-    OLED_SCLK_Set();
-    OLED_SDIN_Clr();
-    OLED_SDIN_Set();
-}
-
-// 等待信号响应
-void I2C_WaitAck(void) // 测数据信号的电平
-{
-    OLED_SCLK_Set();
-    OLED_SCLK_Clr();
-}
-
-// 写入一个字节
-void Send_Byte(uint8_t dat)
-{
-    uint8_t i;
-    for (i = 0; i < 8; i++)
+    if ((data == NULL) || (size == 0) || (size > OLED_WIDTH))
     {
-        OLED_SCLK_Clr(); // 将时钟信号设置为低电平
-        if (dat & 0x80)  // 将dat的8位从最高位依次写入
-        {
-            OLED_SDIN_Set();
-        }
-        else
-        {
-            OLED_SDIN_Clr();
-        }
-        OLED_SCLK_Set(); // 将时钟信号设置为高电平
-        OLED_SCLK_Clr(); // 将时钟信号设置为低电平
-        dat <<= 1;
+        return;
     }
+
+    buffer[0] = control;
+    for (i = 0; i < size; i++)
+    {
+        buffer[i + 1] = data[i];
+    }
+
+    HAL_I2C_Master_Transmit(&I2C_OLED, OLED_ADDRESS, buffer, size + 1, HAL_MAX_DELAY);
 }
 
-// 发送一个字节
-// 向SSD1306写入一个字节。
-// mode:数据/命令标志 0,表示命令;1,表示数据;
-void OLED_WR_Byte(uint8_t dat, uint8_t mode)
+// 发送命令
+// 向SSD1306
+static void OLED_CMD(uint8_t cmd)
 {
-    I2C_Start();
+    OLED_Transmit(OLED_CTRL_CMD, &cmd, 1);
+}
 
-    Send_Byte(0x78);
-    I2C_WaitAck();
-
-    if (mode)
-    {
-        Send_Byte(0x40);
-    }
-    else
-    {
-        Send_Byte(0x00);
-    }
-    I2C_WaitAck();
-
-    Send_Byte(dat);
-    I2C_WaitAck();
-
-    I2C_Stop();
+// 发送数据
+// 向SSD1306，数据前加0x40控制字节
+static void OLED_Data(const uint8_t *data, uint16_t size)
+{
+    OLED_Transmit(OLED_CTRL_DATA, data, size);
 }
 
 // 写入单行数据
-void OLED_WR_Line(uint8_t x1, uint8_t y, uint8_t x2)
+static void OLED_WR_Line(uint8_t start, uint8_t line, uint8_t end)
 {
-    uint8_t k;
+    OLED_CMD((uint8_t)(0xB0 + line));         // 设置页地址
+    OLED_CMD((uint8_t)(0x10 | (start >> 4))); // 设置列地址高4位
+    OLED_CMD((uint8_t)(start & 0x0F));        // 设置列地址低4位
 
-    OLED_WR_Byte(0xb0 + y, OLED_CMD); // 设置行起始地址
-    OLED_WR_Byte(((x1 & 0xf0) >> 4) | 0x10, OLED_CMD);
-    OLED_WR_Byte((x1 & 0x0f), OLED_CMD);
-
-    for (k = x1; k <= x2; k++)
-        OLED_WR_Byte(OLED_GRAM[k][y], OLED_DATA);
+    OLED_Data(&OLED_GRAM[line][start], (uint16_t)(end - start + 1U));
 }
 
 // 更新显存到OLED
@@ -94,20 +61,20 @@ void OLED_Refresh(void)
 {
     uint8_t line, start, end, i;
 
-    for (line = 0; line < 8; line++)
+    for (line = 0; line < OLED_PAGES; line++)
     {
         start = 0xFF;
         end = 0;
 
-        for (i = 0; i < 128; i++)
+        for (i = 0; i < OLED_WIDTH; i++)
         {
-            if (OLED_GRAM[i][line] != OLED_GRAM_OLD[i][line])
+            if (OLED_GRAM[line][i] != OLED_GRAM_OLD[line][i])
             {
                 if (start == 0xFF) // 新段开始
                 {
                     start = end = i;
                 }
-                else if (i - end <= 4) // 段合并
+                else if ((uint8_t)(i - end) <= OLED_SEGMENT_GAP) // 段合并
                 {
                     end = i;
                 }
@@ -116,7 +83,7 @@ void OLED_Refresh(void)
                     OLED_WR_Line(start, line, end);
                     start = end = i;
                 }
-                OLED_GRAM_OLD[i][line] = OLED_GRAM[i][line];
+                OLED_GRAM_OLD[line][i] = OLED_GRAM[line][i];
             }
         }
         if (start != 0xFF)
@@ -127,12 +94,13 @@ void OLED_Refresh(void)
 // 清屏函数
 void OLED_Clear(void)
 {
-    uint8_t i, n;
-    for (i = 0; i < 8; i++)
+    uint8_t line, i;
+
+    for (line = 0; line < OLED_PAGES; line++)
     {
-        for (n = 0; n < 128; n++)
+        for (i = 0; i < OLED_WIDTH; i++)
         {
-            OLED_GRAM[n][i] = 0; // 清除所有数据
+            OLED_GRAM[line][i] = 0x00; // 清除所有数据
         }
     }
 }
@@ -142,18 +110,12 @@ void OLED_Clear(void)
 // y:0~63
 void OLED_DrawPoint(uint8_t x, uint8_t y)
 {
-    uint8_t i, m, n;
-
-    if ((x >= 128) || (y >= 64)) // 防溢出
+    if ((x >= OLED_WIDTH) || (y >= OLED_HEIGHT)) // 防溢出
     {
         return;
     }
 
-    i = y / 8;
-    m = y % 8;
-    n = 1 << m;
-
-    OLED_GRAM[x][i] |= n;
+    OLED_GRAM[y / 8][x] |= (uint8_t)(1 << (y % 8));
 }
 
 // 清除一个点
@@ -161,13 +123,12 @@ void OLED_DrawPoint(uint8_t x, uint8_t y)
 // y:0~63
 void OLED_ClearPoint(uint8_t x, uint8_t y)
 {
-    uint8_t i, m, n;
-    i = y / 8;
-    m = y % 8;
-    n = 1 << m;
-    OLED_GRAM[x][i] = ~OLED_GRAM[x][i];
-    OLED_GRAM[x][i] |= n;
-    OLED_GRAM[x][i] = ~OLED_GRAM[x][i];
+    if ((x >= OLED_WIDTH) || (y >= OLED_HEIGHT)) // 防溢出
+    {
+        return;
+    }
+
+    OLED_GRAM[y / 8U][x] &= (uint8_t)~(1U << (y % 8));
 }
 
 // 画线
@@ -247,7 +208,7 @@ void OLED_ShowString(uint8_t x, uint8_t y, uint8_t *chr)
 }
 
 // m^n
-uint32_t OLED_Pow(uint8_t m, uint8_t n)
+static uint32_t OLED_Pow(uint8_t m, uint8_t n)
 {
     uint32_t result = 1;
     while (n--)
@@ -314,7 +275,7 @@ void OLED_ShowChinese(uint8_t x, uint8_t y, uint8_t num)
     }
 }
 
-void OLED_Clear_BP(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2)
+void OLED_ClearBlock(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2)
 {
     uint8_t x, y;
     for (x = x1; x <= x2; x++)
@@ -328,44 +289,44 @@ void OLED_Clear_BP(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2)
 
 void OLED_Init(void)
 {
-    uint8_t i, n;
+    uint8_t line, i;
 
-    OLED_WR_Byte(0xAE, OLED_CMD); //--turn off oled panel
-    OLED_WR_Byte(0x00, OLED_CMD); //---set low column address
-    OLED_WR_Byte(0x10, OLED_CMD); //---set high column address
-    OLED_WR_Byte(0x40, OLED_CMD); //--set start line address  Set Mapping RAM Display Start Line (0x00~0x3F)
-    OLED_WR_Byte(0x81, OLED_CMD); //--set contrast control register
-    OLED_WR_Byte(0xCF, OLED_CMD); // Set SEG Output Current Brightness
-    OLED_WR_Byte(0xA1, OLED_CMD); //--Set SEG/Column Mapping  0xa0左右反置 0xa1正常
-    OLED_WR_Byte(0xC8, OLED_CMD); // Set COM/Row Scan Direction   0xc0上下反置 0xc8正常
-    OLED_WR_Byte(0xA6, OLED_CMD); //--set normal display
-    OLED_WR_Byte(0xA8, OLED_CMD); //--set multiplex ratio(1 to 64)
-    OLED_WR_Byte(0x3f, OLED_CMD); //--1/64 duty
-    OLED_WR_Byte(0xD3, OLED_CMD); //-set display offset	Shift Mapping RAM Counter (0x00~0x3F)
-    OLED_WR_Byte(0x00, OLED_CMD); //-not offset
-    OLED_WR_Byte(0xd5, OLED_CMD); //--set display clock divide ratio/oscillator frequency
-    OLED_WR_Byte(0x80, OLED_CMD); //--set divide ratio, Set Clock as 100 Frames/Sec
-    OLED_WR_Byte(0xD9, OLED_CMD); //--set pre-charge period
-    OLED_WR_Byte(0xF1, OLED_CMD); // Set Pre-Charge as 15 Clocks & Discharge as 1 Clock
-    OLED_WR_Byte(0xDA, OLED_CMD); //--set com pins hardware configuration
-    OLED_WR_Byte(0x12, OLED_CMD);
-    OLED_WR_Byte(0xDB, OLED_CMD); //--set vcom
-    OLED_WR_Byte(0x40, OLED_CMD); // Set VCOM Deselect Level
-    OLED_WR_Byte(0x20, OLED_CMD); //-Set Page Addressing Mode (0x00/0x01/0x02)
-    OLED_WR_Byte(0x02, OLED_CMD); //
-    OLED_WR_Byte(0x8D, OLED_CMD); //--set Charge Pump enable/disable
-    OLED_WR_Byte(0x14, OLED_CMD); //--set(0x10) disable
-    OLED_WR_Byte(0xA4, OLED_CMD); // Disable Entire Display On (0xa4/0xa5)
-    OLED_WR_Byte(0xA6, OLED_CMD); // Disable Inverse Display On (0xa6/a7)
+    OLED_CMD(0xAE); //--turn off oled panel
+    OLED_CMD(0x00); //---set low column address
+    OLED_CMD(0x10); //---set high column address
+    OLED_CMD(0x40); //--set start line address  Set Mapping RAM Display Start Line (0x00~0x3F)
+    OLED_CMD(0x81); //--set contrast control register
+    OLED_CMD(0xCF); // Set SEG Output Current Brightness
+    OLED_CMD(0xA1); //--Set SEG/Column Mapping  0xa0左右反置 0xa1正常
+    OLED_CMD(0xC8); // Set COM/Row Scan Direction   0xc0上下反置 0xc8正常
+    OLED_CMD(0xA6); //--set normal display
+    OLED_CMD(0xA8); //--set multiplex ratio(1 to 64)
+    OLED_CMD(0x3f); //--1/64 duty
+    OLED_CMD(0xD3); //-set display offset	Shift Mapping RAM Counter (0x00~0x3F)
+    OLED_CMD(0x00); //-not offset
+    OLED_CMD(0xd5); //--set display clock divide ratio/oscillator frequency
+    OLED_CMD(0x80); //--set divide ratio, Set Clock as 100 Frames/Sec
+    OLED_CMD(0xD9); //--set pre-charge period
+    OLED_CMD(0xF1); // Set Pre-Charge as 15 Clocks & Discharge as 1 Clock
+    OLED_CMD(0xDA); //--set com pins hardware configuration
+    OLED_CMD(0x12);
+    OLED_CMD(0xDB); //--set vcom
+    OLED_CMD(0x40); // Set VCOM Deselect Level
+    OLED_CMD(0x20); //-Set Page Addressing Mode (0x00/0x01/0x02)
+    OLED_CMD(0x02); //
+    OLED_CMD(0x8D); //--set Charge Pump enable/disable
+    OLED_CMD(0x14); //--set(0x10) disable
+    OLED_CMD(0xA4); // Disable Entire Display On (0xa4/0xa5)
+    OLED_CMD(0xA6); // Disable Inverse Display On (0xa6/a7)
 
-    OLED_WR_Byte(0xAF, OLED_CMD);
+    OLED_CMD(0xAF);
 
     OLED_Clear();
-    for (i = 0; i < 8; i++)
+    for (line = 0; line < OLED_PAGES; line++)
     {
-        for (n = 0; n < 128; n++)
+        for (i = 0; i < OLED_WIDTH; i++)
         {
-            OLED_GRAM_OLD[n][i] = 1; // 刷新所有数据
+            OLED_GRAM_OLD[line][i] = 0xFF; // 强制首次刷新全屏
         }
     }
 }

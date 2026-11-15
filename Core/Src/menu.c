@@ -30,7 +30,7 @@ static void Menu_MoveCursor(uint8_t old_item, uint8_t new_item)
     uint8_t old_row = old_item - Menu_Top(old_item);
     uint8_t new_row = new_item - Menu_Top(new_item);
 
-    OLED_Clear_BP(0, old_row * 24, 7, old_row * 24 + 23);
+    OLED_ClearBlock(0, old_row * 24, 7, old_row * 24 + 23);
     OLED_ShowString(0, new_row * 24, ">");
     OLED_Refresh();
 }
