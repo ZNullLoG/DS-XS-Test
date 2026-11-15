@@ -64,20 +64,11 @@ void item0(void)
     gray_pin = Gray_Read();
     if (P == 0)
     {
-        Motor_Turn_right();
-        while (gray_pin & 0x0F && !(gray_pin & 0xF0)) // 判断gray_pin低4位是否全为0，即左侧是否检测到黑线
-        {
-            gray_pin = Gray_Read();
-        }
-        TODO();
+        Motor_TurnControl(1);
     }
     else if (P == 1)
     {
-        Motor_Turn_left();
-        while (gray_pin & 0xF0 && !(gray_pin & 0x0F)) // 判断gray_pin高4位是否全为0，即右侧是否检测到黑线
-        {
-            gray_pin = Gray_Read();
-        }
+        Motor_TurnControl(-1);
     }
 
     // 后退直到离开红线
@@ -109,19 +100,11 @@ void item0(void)
     gray_pin = Gray_Read();
     if (P == 0)
     {
-        Motor_Turn_left();
-        while (gray_pin & 0xF0 && !(gray_pin & 0x0F))
-        {
-            gray_pin = Gray_Read();
-        }
+        Motor_TurnControl(-1);
     }
     else if (P == 1)
     {
-        Motor_Turn_right();
-        while (gray_pin & 0x0F && !(gray_pin & 0xF0))
-        {
-            gray_pin = Gray_Read();
-        }
+        Motor_TurnControl(1);
     }
 
     // 回到主道

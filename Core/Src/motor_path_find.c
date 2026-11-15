@@ -24,7 +24,7 @@ void Motor_PosPIDControl(float pos)
 
 void Motor_FixLenControl(float len)
 {
-    float encoder_len = 0; // 电机编码器步长总数
+    float encoder_len = 0;                                                            // 电机编码器步长总数
     Motor_Speed(MOTOR_MIN + PID(_pid_left, 0, 0), MOTOR_MIN + PID(_pid_right, 0, 0)); // 最小精确速度
 
     Motor_GetLeftEncoder();  // 清零
@@ -33,6 +33,48 @@ void Motor_FixLenControl(float len)
     while (encoder_len < len)
     {
         encoder_len += (Motor_GetLeftLen() + Motor_GetRightLen()) / 2.0f;
+    }
+
+    Motor_Stop();
+}
+
+void Motor_TurnControl(int8_t dir)
+{
+    Gray_Pin_t gray_pin = Gray_Read();
+    float pos = 0;
+
+    // 转到路径分支1
+    if (dir < 0)
+    {
+        Motor_Turn_left();
+
+        while (gray_pin & 0xF0 && !(gray_pin & 0x0F)) // 判断gray_pin高4位是否全为0，即右侧是否检测到黑线
+        {
+            gray_pin = Gray_Read();
+        }
+    }
+    else if (dir > 0)
+    {
+        Motor_Turn_right();
+
+        while (gray_pin & 0x0F && !(gray_pin & 0xF0)) // 判断gray_pin低4位是否全为0，即左侧是否检测到黑线
+        {
+            gray_pin = Gray_Read();
+        }
+    }
+
+    // 对齐路径
+    Gray_toPos(&pos, NULL);
+    pos = pos > 0 ? pos : -pos;
+    while (pos > 0.0625f)
+    {
+        pos = pos > 0 ? pos : -pos;
+
+        // 此处不使用PID，如有需要，可进行优化
+        Motor_Speed(MOTOR_TURN * pos + MOTOR_MIN * (1 - pos), MOTOR_TURN * pos + MOTOR_MIN * (1 - pos));
+
+        Gray_toPos(&pos, NULL);
+        pos = pos > 0 ? pos : -pos;
     }
 
     Motor_Stop();
@@ -56,14 +98,14 @@ void Motor_Turn_left(void)
 {
     Motor_Left_Backward();
     Motor_Right_Forward();
-    Motor_Speed(MOTOR_PWM_TURN, MOTOR_PWM_TURN);
+    Motor_Speed(MOTOR_TURN, MOTOR_TURN);
 }
 
 void Motor_Turn_right(void)
 {
     Motor_Left_Forward();
     Motor_Right_Backward();
-    Motor_Speed(MOTOR_PWM_TURN, MOTOR_PWM_TURN);
+    Motor_Speed(MOTOR_TURN, MOTOR_TURN);
 }
 
 void Motor_Stop(void)

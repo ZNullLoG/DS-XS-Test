@@ -6,7 +6,7 @@
 #include "gray_8way.h"
 #include "PID.h"
 
-#define MOTOR_PWM_TURN 0.75f     // 电机最小转弯速度
+#define MOTOR_TURN 0.75f // 电机转弯速度
 
 // 电机寻路初始化
 void Motor_PathFind_Init(PID_t *pid_left, PID_t *pid_right);
@@ -22,17 +22,25 @@ void Motor_PosPIDControl(float pos);
 // 为保证精度和灵活性，需手动选择方向，将会自动停止
 void Motor_FixLenControl(float len);
 
+// 电机转向自动控制
+// 自动停止
+// dir 转向要经过的分叉口分支
+// dir<0: 左转, dir>0: 右转
+// 例如 0: 直行 1: 转向后遇到的第一分支 2:...
+// 分支判断未完成：暂不需要
+void Motor_TurnControl(int8_t dir);
+
 // 电机前进控制模式
 void Motor_Forward(void);
 
 // 电机后退控制模式
 void Motor_Backward(void);
 
-// 电机转向自动控制（左）
+// 电机转向控制（左）
 // 将会保持转向直到手动停止
 void Motor_Turn_left(void);
 
-// 电机转向自动控制（右）
+// 电机转向控制（右）
 // 将会保持转向直到手动停止
 void Motor_Turn_right(void);
 
