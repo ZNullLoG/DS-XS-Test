@@ -5,19 +5,20 @@
 
 void item0(void)
 {
-    uint8_t P = 0;       // 位置参数，范围 0~8, 单数左，双数右
-    Gray_Pin_t gray_pin; // 探头信息
-    float pos;           // 质心偏移量
-    uint8_t count;       // 探头计数值
-    uint8_t count_old;   // 探头计数值(旧)
+    uint8_t P = 0;            // 位置参数，范围 0~8, 单数左，双数右
+    Gray_Pin_t gray_pin;      // 探头信息
+    float pos;                // 质心偏移量
+    uint8_t count;            // 探头计数值
+    uint8_t count_old;        // 探头计数值(旧)
+    uint8_t key = Key_Scan(); // 按键值
 
     OLED_ShowString(16, 48, "P:0 //////");
     OLED_Refresh();
 
     // 输入停车位置，按下 WKUP 键确认
-    while (!(Key_Scan() & KEY_WKUP_Scan))
+    while (!(key & KEY_WKUP_Scan))
     {
-        if (Key_Scan() & KEY0_Scan)
+        if (key & KEY1_Scan)
         {
             P++;
             if (P > 8)
@@ -25,7 +26,7 @@ void item0(void)
             OLED_ShowNum(32, 48, P, 1);
             OLED_Refresh();
         }
-        if (Key_Scan() & KEY1_Scan)
+        if (key & KEY0_Scan)
         {
             P--;
             if (P > 8)
@@ -33,6 +34,7 @@ void item0(void)
             OLED_ShowNum(32, 48, P, 1);
             OLED_Refresh();
         }
+        key = Key_Scan();
     }
 
     LED2_ON();

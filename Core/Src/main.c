@@ -322,10 +322,10 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(GPIOC, MR_Out1_Pin|ML_Out1_Pin|MR_Out2_Pin|ML_Out2_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, LED2_Pin|LED3_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOA, LED2_Pin|LED3_Pin, GPIO_PIN_SET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOE, OLED_SDA_Pin|OLED_SCL_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOE, OLED_SDA_Pin|OLED_SCL_Pin, GPIO_PIN_SET);
 
   /*Configure GPIO pins : Key1_Pin Key0_Pin CR1_Pin CL1_Pin
                            CR2_Pin CL2_Pin CR3_Pin CL3_Pin
