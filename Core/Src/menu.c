@@ -82,18 +82,18 @@ void Menu_Run(void)
             continue;
 
         item_old = item;
-        if (key & KEY0_Scan)
+        if (key & KEY1_Scan)
         {
             item = (item + 1) % MENU_ITEM_NUM;
         }
-        else if (key & KEY1_Scan)
+        else if (key & KEY0_Scan)
         {
             item = (item == 0) ? MENU_ITEM_NUM - 1 : item - 1;
         }
         else if (key & KEY_WKUP_Scan)
         {
             OLED_Clear();
-            OLED_ShowString(8, 56, menu_items[item]);
+            OLED_ShowString(8, 24, menu_items[item]);
             OLED_Refresh();
 
             Menu_Action(item);

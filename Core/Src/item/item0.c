@@ -12,6 +12,7 @@ void item0(void)
     uint8_t count_old;   // 探头计数值(旧)
 
     OLED_ShowString(16, 48, "P:0 //////");
+    OLED_Refresh();
 
     // 输入停车位置，按下 WKUP 键确认
     while (!(Key_Scan() & KEY_WKUP_Scan))
@@ -21,16 +22,17 @@ void item0(void)
             P++;
             if (P > 8)
                 P = 1;
+            OLED_ShowNum(32, 48, P, 1);
+            OLED_Refresh();
         }
         if (Key_Scan() & KEY1_Scan)
         {
             P--;
             if (P > 8)
                 P = 8;
+            OLED_ShowNum(32, 48, P, 1);
+            OLED_Refresh();
         }
-
-        OLED_ShowNum(32, 48, P, 1);
-        OLED_Refresh();
     }
 
     LED2_ON();
@@ -65,6 +67,7 @@ void item0(void)
         {
             gray_pin = Gray_Read();
         }
+        TODO();
     }
     else if (P == 1)
     {

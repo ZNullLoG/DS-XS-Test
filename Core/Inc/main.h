@@ -114,7 +114,7 @@ void Error_Handler(void);
 #define OLED_SCL_GPIO_Port GPIOE
 
 /* USER CODE BEGIN Private defines */
-
+#define TODO() do {} while(0)
 /* USER CODE END Private defines */
 
 #ifdef __cplusplus
