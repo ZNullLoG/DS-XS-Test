@@ -9,6 +9,15 @@ void start(void)
 
     // 初始化
     OLED_Init();
+
+    // 等待初始化电机
+    while(!(Key_Scan() & KEY_WKUP_Scan))
+    {
+        OLED_ShowString(0, 8, "[WKUP] start");
+        OLED_ShowString(0, 32, "Watch out for");
+        OLED_ShowString(16, 48, "the motor!");
+        OLED_Refresh();
+    }
     Motor_Init();
     Motor_PathFind_Init(&pid_motor_left, &pid_motor_right);
 
