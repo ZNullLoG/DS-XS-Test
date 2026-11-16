@@ -7,6 +7,7 @@
 #include "PID.h"
 
 #define MOTOR_TURN 0.75f // 电机转弯速度
+#define MOTOR_GRAY_SPACING 10.0f // 电机与灰度传感器距离 
 
 // 电机寻路初始化
 void Motor_PathFind_Init(PID_t *pid_left, PID_t *pid_right);

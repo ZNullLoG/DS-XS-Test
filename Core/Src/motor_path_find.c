@@ -43,6 +43,8 @@ void Motor_TurnControl(int8_t dir)
     Gray_Pin_t gray_pin = Gray_Read();
     float pos = 0;
 
+    Motor_FixLenControl(MOTOR_GRAY_SPACING);
+
     // 转到路径分支1
     if (dir < 0)
     {
@@ -68,8 +70,6 @@ void Motor_TurnControl(int8_t dir)
     pos = pos > 0 ? pos : -pos;
     while (pos > 0.0625f)
     {
-        pos = pos > 0 ? pos : -pos;
-
         // 此处不使用PID，如有需要，可进行优化
         Motor_Speed(MOTOR_TURN * pos + MOTOR_MIN * (1 - pos), MOTOR_TURN * pos + MOTOR_MIN * (1 - pos));
 
