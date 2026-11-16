@@ -1,5 +1,7 @@
 #include "motor.h"
 
+static float speed_ratio = 1.0f; // 电机配速比例: 右电机:左电机
+
 void Motor_Init(void)
 {
     // 启动PWM
@@ -20,12 +22,25 @@ void Motor_Init(void)
     // 启动定时器
     HAL_TIM_Base_Start(&Encoder_ML);
     HAL_TIM_Base_Start(&Encoder_MR);
+
+    // 对齐转速
+    Motor_LeftSpeed(0.6f);
+    Motor_RightSpeed(0.6f);
+    HAL_Delay(100);
+    __HAL_TIM_SET_COUNTER(&Encoder_ML, 0);
+    __HAL_TIM_SET_COUNTER(&Encoder_MR, 0);
+    HAL_Delay(2000);
+    speed_ratio = Motor_GetRightEncoder() / Motor_GetLeftEncoder();
+
+    // 停止电机
+    Motor_LeftSpeed(0.0f);
+    Motor_RightSpeed(0.0f);
 }
 
 void Motor_LeftSpeed(float speed)
 {
-    if (speed > 1.0f)
-        speed = 1.0f;
+    if (speed > 0.9f)
+        speed = 0.9f;
     else if (speed < 0.0f)
         speed = 0.0f;
 
@@ -35,13 +50,13 @@ void Motor_LeftSpeed(float speed)
 
 void Motor_RightSpeed(float speed)
 {
-    if (speed > 1.0f)
-        speed = 1.0f;
+    if (speed > 0.9f)
+        speed = 0.9f;
     else if (speed < 0.0f)
         speed = 0.0f;
 
     // 设置右电机PWM(Fast)
-    __HAL_TIM_SET_COMPARE(&PWM_Motor, TIM_CHANNEL_2, speed * MOTOR_PWM_MAX);
+    __HAL_TIM_SET_COMPARE(&PWM_Motor, TIM_CHANNEL_2, speed * speed_ratio * MOTOR_PWM_MAX);
 }
 
 int16_t Motor_GetLeftEncoder(void)
@@ -84,7 +99,7 @@ void Motor_LeftControl(float rad)
 
     do
     {
-        Motor_LeftSpeed(rad-current_rad/rad);
+        Motor_LeftSpeed(rad - current_rad / rad);
         current_rad += Motor_GetLeftRad();
     } while (current_rad < rad);
 }
@@ -97,7 +112,7 @@ void Motor_RightControl(float rad)
 
     do
     {
-        Motor_LeftSpeed(rad-current_rad/rad);
+        Motor_LeftSpeed(rad - current_rad / rad);
         current_rad += Motor_GetRightRad();
     } while (current_rad < rad);
 }
