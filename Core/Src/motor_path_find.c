@@ -1,7 +1,6 @@
 #include "motor_path_find.h"
 
 static uint8_t motor_mode = 0;
-
 static PID_t *_pid_left;
 static PID_t *_pid_right;
 
@@ -19,20 +18,29 @@ void Motor_PosPIDControl(float pos)
         pos = -pos;
 
     // 在基准速度上叠加差速修正，保持两轮同向前进
-    Motor_Speed(MOTOR_BASE + PID(_pid_left, pos, 0), MOTOR_BASE + PID(_pid_right, -pos, 0));
+    Motor_LeftSpeed(MOTOR_BASE + PID(_pid_left, pos, 0));
+    Motor_RightSpeed(MOTOR_BASE + PID(_pid_right, -pos, 0));
 }
 
 void Motor_FixLenControl(float len)
 {
-    float encoder_len = 0;                                                            // 电机编码器步长总数
-    Motor_Speed(MOTOR_MIN + PID(_pid_left, 0, 0), MOTOR_MIN + PID(_pid_right, 0, 0)); // 最小精确速度
+    float left_len = 0;  // 左电机编码器步长总数
+    float right_len = 0; // 右电机编码器步长总数
+
+    // 最小速度缓冲
+    Motor_LeftSpeed(MOTOR_MIN + PID(_pid_left, 0, 0));
+    Motor_RightSpeed(MOTOR_MIN + PID(_pid_right, 0, 0));
 
     Motor_GetLeftEncoder();  // 清零
     Motor_GetRightEncoder(); // 清零
 
-    while (encoder_len < len)
+    while (left_len < len || right_len < len)
     {
-        encoder_len += (Motor_GetLeftLen() + Motor_GetRightLen()) / 2.0f;
+        left_len += Motor_GetLeftRad() * MOTOR_ENCODER_LEN;
+        right_len += Motor_GetRightRad() * MOTOR_ENCODER_LEN;
+        // 计算PID输出
+        Motor_LeftSpeed(MOTOR_BASE + PID(_pid_left, right_len - left_len, 0));
+        Motor_RightSpeed(MOTOR_BASE + PID(_pid_right, right_len - left_len, 0));
     }
 
     Motor_Stop();
@@ -71,7 +79,8 @@ void Motor_TurnControl(int8_t dir)
     while (pos > 0.0625f)
     {
         // 此处不使用PID，如有需要，可进行优化
-        Motor_Speed(MOTOR_TURN * pos + MOTOR_MIN * (1 - pos), MOTOR_TURN * pos + MOTOR_MIN * (1 - pos));
+        Motor_LeftSpeed(MOTOR_TURN * pos + MOTOR_MIN * (1 - pos));
+        Motor_RightSpeed(MOTOR_TURN * pos + MOTOR_MIN * (1 - pos));
 
         Gray_toPos(&pos, NULL);
         pos = pos > 0 ? pos : -pos;
@@ -98,17 +107,20 @@ void Motor_Turn_left(void)
 {
     Motor_Left_Backward();
     Motor_Right_Forward();
-    Motor_Speed(MOTOR_TURN, MOTOR_TURN);
+    Motor_LeftSpeed(MOTOR_TURN);
+    Motor_RightSpeed(MOTOR_TURN);
 }
 
 void Motor_Turn_right(void)
 {
     Motor_Left_Forward();
     Motor_Right_Backward();
-    Motor_Speed(MOTOR_TURN, MOTOR_TURN);
+    Motor_LeftSpeed(MOTOR_TURN);
+    Motor_RightSpeed(MOTOR_TURN);
 }
 
 void Motor_Stop(void)
 {
-    Motor_Speed(0.0f, 0.0f);
+    Motor_LeftSpeed(0.0f);
+    Motor_RightSpeed(0.0f);
 }

@@ -7,11 +7,9 @@ extern TIM_HandleTypeDef htim2;
 extern TIM_HandleTypeDef htim4;
 extern TIM_HandleTypeDef htim9;
 
-#define MOTOR_PWM_MAX 65535      // 电机最大速度(PWM)
-#define MOTOR_BASE 0.5f          // 电机基础速度
-#define MOTOR_MIN 0.125f         // 电机最小停转速度
-#define MOTOR_ENCODER 13         // 电机编码器线数
-#define MOTOR_ENCODER_SIZE 12.0f // 编码器分辨率（cm）
+#define MOTOR_PWM_MAX 65535                         // 电机最大速度(PWM)
+#define MOTOR_MIN 0.125f                            // 电机最小停转速度
+#define MOTOR_ENCODER_SIZE (float)(6.2831853f / 13) // 电机编码器步长
 
 // 左电机正反转切换
 #define Motor_Left_Forward()                                         \
@@ -38,10 +36,13 @@ extern TIM_HandleTypeDef htim9;
 // 电机初始化
 void Motor_Init(void);
 
-// 设置电机PWM
-// left  左电机值 0.0-1.0
-// right 右电机值 0.0-1.0
-void Motor_Speed(float left, float right);
+// 设置左电机速度
+// speed 速度 0.0-1.0
+void Motor_LeftSpeed(float speed);
+
+// 设置右电机速度
+// speed 速度 0.0-1.0
+void Motor_RightSpeed(float speed);
 
 // 获取左电机编码器计数值
 int16_t Motor_GetLeftEncoder(void);
@@ -49,10 +50,18 @@ int16_t Motor_GetLeftEncoder(void);
 // 获取右电机编码器计数值
 int16_t Motor_GetRightEncoder(void);
 
-// 获取左电机编码器步值(cm)
-float Motor_GetLeftLen(void);
+// 获取左电机编码器步值(rad)
+float Motor_GetLeftRad(void);
 
-// 获取右电机编码器步值(cm)
-float Motor_GetRightLen(void);
+// 获取右电机编码器步值(rad)
+float Motor_GetRightRad(void);
+
+// 左电机控制模式
+// len 转动指定步长（单位：rad）
+void Motor_LeftControl(float rad);
+
+// 右电机控制模式
+// len 转动指定步长（单位：rad）
+void Motor_RightControl(float rad);
 
 #endif /* __MOTOR_H */
