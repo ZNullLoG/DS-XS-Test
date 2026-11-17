@@ -59,10 +59,11 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define I2C_OLED hi2c1
 #define Encoder_ML htim2
 #define PWM_Motor htim9
 #define Encoder_MR htim4
-#define I2C_OLED hi2c1
+#define Echo_D htim1
 #define Key1_Pin GPIO_PIN_3
 #define Key1_GPIO_Port GPIOE
 #define Key0_Pin GPIO_PIN_4
@@ -109,10 +110,18 @@ void Error_Handler(void);
 #define ML_Encoder1_GPIO_Port GPIOD
 #define ML_Encoder2_Pin GPIO_PIN_13
 #define ML_Encoder2_GPIO_Port GPIOD
+#define DL_Echo_Pin GPIO_PIN_8
+#define DL_Echo_GPIO_Port GPIOA
+#define DR_Echo_Pin GPIO_PIN_10
+#define DR_Echo_GPIO_Port GPIOA
 #define OLED_SCL_Pin GPIO_PIN_6
 #define OLED_SCL_GPIO_Port GPIOB
 #define OLED_SDA_Pin GPIO_PIN_7
 #define OLED_SDA_GPIO_Port GPIOB
+#define DL_Trig_Pin GPIO_PIN_0
+#define DL_Trig_GPIO_Port GPIOE
+#define DR_Trig_Pin GPIO_PIN_1
+#define DR_Trig_GPIO_Port GPIOE
 
 /* USER CODE BEGIN Private defines */
 #define TODO() do {} while(0)
