@@ -6,7 +6,8 @@
 
 void item3(void)
 {
-    uint8_t P_start, P_end;   // 起始终止位
+    uint8_t P_start = 0;      // 起始位
+    uint8_t P_end = 0;        // 终止位
     uint8_t P;                // 车位信息：0：无车位 1：左车位 2：右车位
     float pos;                // 质心偏移量
     uint8_t count;            // 探头计数值

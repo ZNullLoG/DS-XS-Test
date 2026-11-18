@@ -8,7 +8,6 @@ void item0(void)
     uint8_t P = 0;            // 位置参数，范围 0~8, 单数左，双数右
     float pos;                // 质心偏移量
     uint8_t count;            // 探头计数值
-    uint8_t count_old;        // 探头计数值(旧)
     uint8_t key = Key_Scan(); // 按键值
 
     OLED_ShowString(16, 48, "P:0 //////");
@@ -37,7 +36,7 @@ void item0(void)
     }
 
     LED2_ON();
-    HAL_Delay(6000-1); // 延时启动
+    HAL_Delay(6000 - 1); // 延时启动
     LED2_OFF();
 
     // 主道行驶
@@ -47,17 +46,21 @@ void item0(void)
         Gray_toPos(&pos, &count);
 
         // 分叉口，仅计数一次
-        if (count > Gray_MAX && count == count_old)
+        if (count > Gray_MAX)
         {
             P -= 2;
-        }
-        else if (count < Gray_MAX - 2)
-        {
-            count_old = count;
+            while (count > Gray_MAX - 2)
+            {
+                Gray_toPos(&pos, &count);
+                Motor_PosPIDControl(pos);
+            }
         }
 
         Motor_PosPIDControl(pos);
     }
+
+    // 前进8cm
+    Motor_FixLenControl(8.0f);
 
     // 转向
     if (P == 0)
@@ -77,17 +80,17 @@ void item0(void)
         Motor_PosPIDControl(pos);
     }
 
-    // 后退5cm
+    // 后退10cm
     Motor_FixLenControl(5.0f);
 
     // 停车5s
     LED3_ON();
-    HAL_Delay(5000-1);
+    HAL_Delay(5000 - 1);
     LED3_OFF();
 
     // 回到主道
     Motor_Forward();
-    Motor_FixLenControl(5.0f); // 前进5cm
+    Motor_FixLenControl(10.0f); // 前进10cm
     while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);

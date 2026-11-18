@@ -12,9 +12,6 @@ extern TIM_HandleTypeDef htim1;
 void USD_Init(void);
 
 // 开始超声波
-// 主意: 超声波测距耗时较长，
-// 如果在测量未完成时使用同一个传感器
-// USD_L/R 将会自动阻塞直到测量完成
 void USD_Start(void);
 
 // 启用左超声波

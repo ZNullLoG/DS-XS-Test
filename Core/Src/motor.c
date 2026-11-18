@@ -29,11 +29,11 @@ void Motor_Init(void)
     // 对齐转速
     Motor_Left_Forward();
     Motor_Right_Forward();
-    Motor_LeftSpeed(0.35f);
-    Motor_RightSpeed(0.35f);
+    Motor_LeftSpeed(0.3f);
+    Motor_RightSpeed(0.3f);
     HAL_Delay(100 - 1);
-    __HAL_TIM_SET_COUNTER(&Encoder_ML, 0);
-    __HAL_TIM_SET_COUNTER(&Encoder_MR, 0);
+    __HAL_TIM_SET_COUNTER(&Encoder_ML, 32768);
+    __HAL_TIM_SET_COUNTER(&Encoder_MR, 32768);
     HAL_Delay(1000 - 1);
     speed_ratio = (float)Motor_GetLeftEncoder() / Motor_GetRightEncoder();
 
@@ -44,52 +44,62 @@ void Motor_Init(void)
 
 void Motor_LeftSpeed(float speed)
 {
-    float s = 0.0f;
+    uint16_t s;
 
-    if (speed > 0.8f)
-        s = 0.8f;
-    else if (speed < MOTOR_MIN)
-        s = MOTOR_MIN;
+    if (speed < MOTOR_MIN)
+        s = 0.0f;
     else
-        s = speed;
+        s = speed * MOTOR_PWM_MAX;
+
+    if (s > MOTOR_PWM_MAX)
+        s = MOTOR_PWM_MAX;
 
     // 设置左电机PWM(Fast)
-    __HAL_TIM_SET_COMPARE(&PWM_Motor, TIM_CHANNEL_1, s * MOTOR_PWM_MAX);
+    __HAL_TIM_SET_COMPARE(&PWM_Motor, TIM_CHANNEL_1, s);
 }
 
 void Motor_RightSpeed(float speed)
 {
-    float s = 0.0f;
+    uint16_t s;
 
-    if (speed > 0.8f)
-        s = 0.8f;
-    else if (speed < MOTOR_MIN)
-        s = MOTOR_MIN;
+    if (speed < MOTOR_MIN)
+        s = 0.0f;
     else
-        s = speed;
+        s = speed * speed_ratio * MOTOR_PWM_MAX;
+
+    if (s > MOTOR_PWM_MAX)
+        s = MOTOR_PWM_MAX;
 
     // 设置右电机PWM(Fast)
-    __HAL_TIM_SET_COMPARE(&PWM_Motor, TIM_CHANNEL_2, s * speed_ratio * MOTOR_PWM_MAX);
+    __HAL_TIM_SET_COMPARE(&PWM_Motor, TIM_CHANNEL_2, s);
 }
 
 int16_t Motor_GetLeftEncoder(void)
 {
-    int16_t count = __HAL_TIM_GET_COUNTER(&Encoder_ML);
+    int16_t count;
+    uint32_t primask = __get_PRIMASK(); // 获取中断
 
-    if (count > 0xefff)
-        count -= 0xffff;                   // 处理计数器反向溢出
-    __HAL_TIM_SET_COUNTER(&Encoder_ML, 0); // 读取后清零计数器(Fast)
+    __disable_irq(); // 禁用中断
+
+    count = __HAL_TIM_GET_COUNTER(&Encoder_ML) - 32768;
+    __HAL_TIM_SET_COUNTER(&Encoder_ML, 32768); // 读取后清零计数器(Fast)
+
+    __set_PRIMASK(primask); // 恢复中断
 
     return count;
 }
 
 int16_t Motor_GetRightEncoder(void)
 {
-    int16_t count = __HAL_TIM_GET_COUNTER(&Encoder_MR);
+    int16_t count;
+    uint32_t primask = __get_PRIMASK(); // 获取中断
 
-    if (count > 0xefff)
-        count -= 0xffff;                   // 处理计数器反向溢出
-    __HAL_TIM_SET_COUNTER(&Encoder_MR, 0); // 读取后清零计数器(Fast)
+    __disable_irq(); // 禁用中断
+
+    count = __HAL_TIM_GET_COUNTER(&Encoder_MR) - 32768;
+    __HAL_TIM_SET_COUNTER(&Encoder_MR, 32768); // 读取后清零计数器(Fast)
+
+    __set_PRIMASK(primask); // 恢复中断
 
     return count;
 }
@@ -112,9 +122,11 @@ void Motor_LeftControl(float rad)
 
     do
     {
-        Motor_LeftSpeed(rad - current_rad / rad);
+        Motor_LeftSpeed((rad - current_rad) / rad);
         current_rad += Motor_GetLeftRad();
     } while (current_rad < rad);
+
+    Motor_LeftSpeed(0.0f);
 }
 
 void Motor_RightControl(float rad)
@@ -125,7 +137,9 @@ void Motor_RightControl(float rad)
 
     do
     {
-        Motor_LeftSpeed(rad - current_rad / rad);
+        Motor_RightSpeed((rad - current_rad) / rad);
         current_rad += Motor_GetRightRad();
     } while (current_rad < rad);
+
+    Motor_RightSpeed(0.0f);
 }

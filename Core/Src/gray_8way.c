@@ -50,7 +50,7 @@ Gray_Pin_t Gray_toPos(float *pos, uint8_t *count)
   val = Gray_Read_Fast();
 
   // 统计压线的探头数量和权重
-  for (i = 1; i <= 8; i++)
+  for (i = 0, *count = 0; i <= 7; i++)
   {
     // 此处为白色背景、黑红线
     if (!(val & (1 << i)))
@@ -61,18 +61,18 @@ Gray_Pin_t Gray_toPos(float *pos, uint8_t *count)
   }
 
   // 超过C_MAX时判断为分叉口，pos返回0
-  if (count[0] > Gray_MAX)
+  if (*count > Gray_MAX)
   {
     *pos = 0;
     return val;
   }
   // 丢线 利用上一次的偏差找回
-  else if (count == 0 && (err_old == 1 || err_old == -1))
+  else if (*count == 0 && (err_old == 1 || err_old == -1))
   {
     err = err_old;
     *pos = pos_old;
   }
-  else
+  else if (*count != 0)
   {
     err_old = err;
     // 计算质心(归一化 10f: 1+2+3+4)

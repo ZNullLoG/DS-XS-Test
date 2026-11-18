@@ -2,6 +2,7 @@
 #include "menu.h"
 #include "PID.h"
 #include "motor_path_find.h"
+#include "ultrasonic_distance.h"
 
 void start(void)
 {
@@ -12,6 +13,7 @@ void start(void)
 
     // 初始化
     OLED_Init();
+    USD_Init();
 
     // 等待初始化电机
     while (!(Key_Scan() & KEY_WKUP_Scan))

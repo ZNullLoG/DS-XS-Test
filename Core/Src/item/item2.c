@@ -6,7 +6,7 @@
 
 void item2(void)
 {
-    uint8_t P = 0;     // 车位信息：0：无车位 1：左车位(待测) 2：右车位(已测)
+    uint8_t P = 0;     // 车位信息：0：无车位 1：左车位(待测) 2：右车位(已测) 3: 右车位(待测)
     float pos;         // 质心偏移量
     uint8_t count;     // 探头计数值
     uint8_t count_old; // 探头计数值(旧)
@@ -28,8 +28,10 @@ void item2(void)
         Gray_toPos(&pos, &count);
 
         // 分叉口，仅计数一次
-        if (count > Gray_MAX && count == count_old)
-            while (P != 2)
+        if (count > Gray_MAX)
+        {
+            P = 3;
+            while (P != 2 && P != 0)
             {
                 // 超声波检查
                 /*
@@ -59,6 +61,9 @@ void item2(void)
 
                 if (usd_right < 60.0f && P != 1)
                 {
+                    // 前进3cm
+                    Motor_FixLenControl(3.0f);
+
                     Motor_TurnControl(2);
                     P = 1;
                 }
@@ -73,15 +78,12 @@ void item2(void)
                     Motor_Forward();
                     P = 2;
                 }
-
-                while (usd_right == -1.0f)
-                {
-                    DelayUs(50);
-                }
             }
-        else if (count < Gray_MAX - 2)
-        {
-            count_old = count;
+            while (count > Gray_MAX - 2)
+            {
+                Gray_toPos(&pos, &count);
+                Motor_PosPIDControl(pos);
+            }
         }
 
         Motor_PosPIDControl(pos);
@@ -101,8 +103,8 @@ void item2(void)
         Motor_PosPIDControl(pos);
     }
 
-    // 后退5cm
-    Motor_FixLenControl(5.0f);
+    // 后退10cm
+    Motor_FixLenControl(10.0f);
 
     // 停车
     for (i = 0; i < 64; i++)
