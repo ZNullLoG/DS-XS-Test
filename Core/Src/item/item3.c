@@ -6,16 +6,59 @@
 
 void item3(void)
 {
-    uint8_t P;         // 车位信息：0：无车位 1：左车位 2：右车位
-    float pos;         // 质心偏移量
-    uint8_t count;     // 探头计数值
-    uint8_t count_old; // 探头计数值(旧)
-    uint8_t i;         // 用于循环
-    float usd_left;    // 超声波左测距
-    float usd_right;   // 超声波右测距
+    uint8_t P_start, P_end;   // 起始终止位
+    uint8_t P;                // 车位信息：0：无车位 1：左车位 2：右车位
+    float pos;                // 质心偏移量
+    uint8_t count;            // 探头计数值
+    uint8_t count_old;        // 探头计数值(旧)
+    uint8_t i;                // 用于循环
+    uint8_t key = Key_Scan(); // 按键值
 
-    OLED_ShowString(16, 48, "Auto Reset");
+    OLED_ShowString(16, 32, "Auto Reset");
+    OLED_ShowString(16, 32, "Ps:0 Pe:0");
     OLED_Refresh();
+
+    // 输入车起始位置，按下 WKUP 键确认
+    while (!(key & KEY_WKUP_Scan))
+    {
+        if (key & KEY1_Scan)
+        {
+            P_start++;
+            if (P_start > 8)
+                P_start = 1;
+            OLED_ShowNum(40, 48, P_start, 1);
+            OLED_Refresh();
+        }
+        if (key & KEY0_Scan)
+        {
+            P_start--;
+            if (P_start > 8)
+                P_start = 8;
+            OLED_ShowNum(40, 48, P_start, 1);
+            OLED_Refresh();
+        }
+        key = Key_Scan();
+    }
+    while (!(key & KEY_WKUP_Scan))
+    {
+        if (key & KEY1_Scan)
+        {
+            P_end++;
+            if (P_end > 8)
+                P_end = 1;
+            OLED_ShowNum(80, 48, P_end, 1);
+            OLED_Refresh();
+        }
+        if (key & KEY0_Scan)
+        {
+            P_end--;
+            if (P_end > 8)
+                P_end = 8;
+            OLED_ShowNum(80, 48, P_end, 1);
+            OLED_Refresh();
+        }
+        key = Key_Scan();
+    }
 
     LED2_ON();
     HAL_Delay(6000 - 1); // 延时启动
@@ -41,35 +84,6 @@ void item3(void)
         // 分叉口，仅计数一次
         if (count > Gray_MAX && count == count_old)
         {
-            // 超声波检查
-            USD_L(&usd_left);
-            USD_L(&usd_right);
-            USD_Start();
-
-            while (usd_left == -1.0f || usd_right == -1.0f)
-            {
-                DelayUs(50);
-            }
-
-            if (usd_left >= 60.0f)
-                P = 1;
-            else if (usd_right > 60.0f)
-                P = 2;
-            else
-                P = 0;
-
-            if (0)
-            {
-                P = 1;
-            }
-            else if (0)
-            {
-                P = 2;
-            }
-            else
-            {
-                P = 0;
-            }
         }
         else if (count < Gray_MAX - 2)
         {

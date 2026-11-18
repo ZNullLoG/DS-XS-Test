@@ -6,13 +6,13 @@
 
 void item2(void)
 {
-    uint8_t P;         // 车位信息：0：无车位 1：左车位 2：右车位
+    uint8_t P = 0;     // 车位信息：0：无车位 1：左车位(待测) 2：右车位(已测)
     float pos;         // 质心偏移量
     uint8_t count;     // 探头计数值
     uint8_t count_old; // 探头计数值(旧)
     uint8_t i;         // 用于循环
-    float usd_left;    // 超声波左测距
-    float usd_right;   // 超声波右测距
+    // float usd_left;    // 超声波左测距
+    float usd_right; // 超声波右测距
 
     OLED_ShowString(16, 48, "Auto /////");
     OLED_Refresh();
@@ -29,24 +29,56 @@ void item2(void)
 
         // 分叉口，仅计数一次
         if (count > Gray_MAX && count == count_old)
-        {
-            // 超声波检查
-            USD_L(&usd_left);
-            USD_L(&usd_right);
-            USD_Start();
-
-            while (usd_left == -1.0f || usd_right == -1.0f)
+            while (P != 2)
             {
-                DelayUs(50);
-            }
+                // 超声波检查
+                /*
+                USD_L(&usd_left);
+                USD_L(&usd_right);
+                USD_Start();
 
-            if (usd_left >= 60.0f)
-                P = 1;
-            else if (usd_right > 60.0f)
-                P = 2;
-            else
-                P = 0;
-        }
+                while (usd_left == -1.0f || usd_right == -1.0f)
+                {
+                    DelayUs(50);
+                }
+
+                if (usd_left >= 60.0f)
+                    P = 1;
+                else if (usd_right > 60.0f)
+                    P = 2;
+                else
+                    P = 0;
+                */
+                USD_L(&usd_right);
+                USD_Start();
+
+                while (usd_right == -1.0f)
+                {
+                    DelayUs(50);
+                }
+
+                if (usd_right < 60.0f && P != 1)
+                {
+                    Motor_TurnControl(2);
+                    P = 1;
+                }
+                else if (usd_right < 60.0f && P == 1)
+                {
+                    Motor_TurnControl(2);
+                    Motor_Forward();
+                    P = 0;
+                }
+                else
+                {
+                    Motor_Forward();
+                    P = 2;
+                }
+
+                while (usd_right == -1.0f)
+                {
+                    DelayUs(50);
+                }
+            }
         else if (count < Gray_MAX - 2)
         {
             count_old = count;
@@ -56,11 +88,7 @@ void item2(void)
     }
 
     // 转向
-    if (P == 1)
-    {
-        Motor_TurnControl(1);
-    }
-    else if (P == 2)
+    if (P == 2)
     {
         Motor_TurnControl(-1);
     }

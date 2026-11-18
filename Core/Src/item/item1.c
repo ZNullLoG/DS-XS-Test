@@ -13,7 +13,7 @@ void item1(void)
     uint8_t count_old;        // 探头计数值(旧)
     uint8_t i;                // 用于循环
     uint8_t key = Key_Scan(); // 按键值
-    float usd_left;           // 超声波左测距
+    // float usd_left;           // 超声波左测距
     float usd_right;          // 超声波右测距
 
     OLED_ShowString(16, 48, "L:0 //////");
@@ -65,8 +65,9 @@ void item1(void)
     }
 
     // 超声波检查
+    /*
     USD_L(&usd_left);
-    USD_L(&usd_right);
+    USD_R(&usd_right);
     USD_Start();
 
     while (usd_left == -1.0f || usd_right == -1.0f)
@@ -80,6 +81,19 @@ void item1(void)
         P = 2;
     else
         P = 0;
+    */
+    USD_L(&usd_right);
+    USD_Start();
+
+    while (usd_right == -1.0f)
+    {
+        DelayUs(50);
+    }
+
+    if (usd_right >= 60.0f)
+        P = 2;
+    else
+        P = 1;
 
     // 转向
     if (P == 1)

@@ -53,37 +53,44 @@ void Motor_TurnControl(int8_t dir)
 
     Motor_FixLenControl(MOTOR_GRAY_SPACING);
 
-    // 转到路径分支1
-    if (dir < 0)
+    while (dir != 0)
     {
-        Motor_Turn_left();
-
-        while (gray_pin & 0xF0 && !(gray_pin & 0x0F)) // 判断gray_pin高4位是否全为0，即右侧是否检测到黑线
+        // 转到下一路径分支
+        if (dir < 0)
         {
-            gray_pin = Gray_Read();
-        }
-    }
-    else if (dir > 0)
-    {
-        Motor_Turn_right();
+            Motor_Turn_left();
 
-        while (gray_pin & 0x0F && !(gray_pin & 0xF0)) // 判断gray_pin低4位是否全为0，即左侧是否检测到黑线
+            HAL_Delay(5 - 1);
+            while (gray_pin & 0xF0 && !(gray_pin & 0x0F)) // 判断gray_pin高4位是否全为0，即右侧是否检测到黑线
+            {
+                gray_pin = Gray_Read();
+            }
+        }
+        else if (dir > 0)
         {
-            gray_pin = Gray_Read();
+            Motor_Turn_right();
+
+            HAL_Delay(5 - 1);
+            while (gray_pin & 0x0F && !(gray_pin & 0xF0)) // 判断gray_pin低4位是否全为0，即左侧是否检测到黑线
+            {
+                gray_pin = Gray_Read();
+            }
         }
-    }
 
-    // 对齐路径
-    Gray_toPos(&pos, NULL);
-    pos = pos > 0 ? pos : -pos;
-    while (pos > 0.0625f)
-    {
-        // 此处不使用PID，如有需要，可进行优化
-        Motor_LeftSpeed(MOTOR_TURN * pos + MOTOR_MIN * (1 - pos));
-        Motor_RightSpeed(MOTOR_TURN * pos + MOTOR_MIN * (1 - pos));
-
+        // 对齐路径
         Gray_toPos(&pos, NULL);
         pos = pos > 0 ? pos : -pos;
+        while (pos > 0.0625f)
+        {
+            // 此处不使用PID，如有需要，可进行优化
+            Motor_LeftSpeed(MOTOR_TURN * pos + MOTOR_MIN * (1 - pos));
+            Motor_RightSpeed(MOTOR_TURN * pos + MOTOR_MIN * (1 - pos));
+
+            Gray_toPos(&pos, NULL);
+            pos = pos > 0 ? pos : -pos;
+        }
+
+        dir = dir > 0 ? dir - 1 : dir + 1;
     }
 
     Motor_Stop();

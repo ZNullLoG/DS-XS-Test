@@ -5,11 +5,14 @@ static float speed_ratio = 1.0f; // 电机配速比例: 右电机:左电机
 void Motor_Init(void)
 {
     // 启动PWM
-    HAL_TIM_PWM_Start(&PWM_Motor, TIM_CHANNEL_ALL);
+    HAL_TIM_PWM_Start(&PWM_Motor, TIM_CHANNEL_1);
+    HAL_TIM_PWM_Start(&PWM_Motor, TIM_CHANNEL_2);
 
     // 配置定时器为编码器
-    HAL_TIM_Encoder_Start(&Encoder_ML, TIM_CHANNEL_ALL);
-    HAL_TIM_Encoder_Start(&Encoder_MR, TIM_CHANNEL_ALL);
+    HAL_TIM_Encoder_Start(&Encoder_ML, TIM_CHANNEL_1);
+    HAL_TIM_Encoder_Start(&Encoder_ML, TIM_CHANNEL_2);
+    HAL_TIM_Encoder_Start(&Encoder_MR, TIM_CHANNEL_1);
+    HAL_TIM_Encoder_Start(&Encoder_MR, TIM_CHANNEL_2);
 
     // 更新中断
     // __HAL_TIM_ENABLE_IT(&Encoder_ML, TIM_IT_UPDATE);
@@ -24,8 +27,10 @@ void Motor_Init(void)
     HAL_TIM_Base_Start(&Encoder_MR);
 
     // 对齐转速
-    Motor_LeftSpeed(0.6f);
-    Motor_RightSpeed(0.6f);
+    Motor_Left_Forward();
+    Motor_Right_Forward();
+    Motor_LeftSpeed(0.8f);
+    Motor_RightSpeed(0.8f);
     HAL_Delay(100 - 1);
     __HAL_TIM_SET_COUNTER(&Encoder_ML, 0);
     __HAL_TIM_SET_COUNTER(&Encoder_MR, 0);
@@ -39,24 +44,32 @@ void Motor_Init(void)
 
 void Motor_LeftSpeed(float speed)
 {
+    float s = 0.0f;
+
     if (speed > 0.9f)
-        speed = 0.9f;
+        s = 0.9f;
     else if (speed < 0.0f)
-        speed = 0.0f;
+        s = 0.0f;
+    else
+        s = speed;
 
     // 设置左电机PWM(Fast)
-    __HAL_TIM_SET_COMPARE(&PWM_Motor, TIM_CHANNEL_1, speed * MOTOR_PWM_MAX);
+    __HAL_TIM_SET_COMPARE(&PWM_Motor, TIM_CHANNEL_1, s * MOTOR_PWM_MAX);
 }
 
 void Motor_RightSpeed(float speed)
 {
+    float s = 0.0f;
+
     if (speed > 0.9f)
-        speed = 0.9f;
+        s = 0.9f;
     else if (speed < 0.0f)
-        speed = 0.0f;
+        s = 0.0f;
+    else
+        s = speed;
 
     // 设置右电机PWM(Fast)
-    __HAL_TIM_SET_COMPARE(&PWM_Motor, TIM_CHANNEL_2, speed * speed_ratio * MOTOR_PWM_MAX);
+    __HAL_TIM_SET_COMPARE(&PWM_Motor, TIM_CHANNEL_2, s * speed_ratio * MOTOR_PWM_MAX);
 }
 
 int16_t Motor_GetLeftEncoder(void)
