@@ -15,7 +15,7 @@ void item2(void)
     OLED_Refresh();
 
     LED2_ON();
-    HAL_Delay(6000); // 延时启动
+    HAL_Delay(6000-1); // 延时启动
     LED2_OFF();
 
     // 主道行驶
@@ -76,7 +76,7 @@ void item2(void)
     for (i = 0; i < 64; i++)
     {
         LED3_ON();
-        HAL_Delay(60);
+        HAL_Delay(60-1);
         LED3_OFF();
     }
 }

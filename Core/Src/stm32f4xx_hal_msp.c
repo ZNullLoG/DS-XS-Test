@@ -168,7 +168,7 @@ void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* htim_base)
     PA8     ------> TIM1_CH1
     PA10     ------> TIM1_CH3
     */
-    GPIO_InitStruct.Pin = DL_Echo_Pin|DR_Echo_Pin;
+    GPIO_InitStruct.Pin = USDL_Echo_Pin|USDR_Echo_Pin;
     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
@@ -311,7 +311,7 @@ void HAL_TIM_Base_MspDeInit(TIM_HandleTypeDef* htim_base)
     PA8     ------> TIM1_CH1
     PA10     ------> TIM1_CH3
     */
-    HAL_GPIO_DeInit(GPIOA, DL_Echo_Pin|DR_Echo_Pin);
+    HAL_GPIO_DeInit(GPIOA, USDL_Echo_Pin|USDR_Echo_Pin);
 
     /* TIM1 interrupt DeInit */
     HAL_NVIC_DisableIRQ(TIM1_CC_IRQn);

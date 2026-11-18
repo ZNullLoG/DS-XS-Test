@@ -37,7 +37,7 @@ void item0(void)
     }
 
     LED2_ON();
-    HAL_Delay(6000); // 延时启动
+    HAL_Delay(6000-1); // 延时启动
     LED2_OFF();
 
     // 主道行驶
@@ -82,7 +82,7 @@ void item0(void)
 
     // 停车5s
     LED3_ON();
-    HAL_Delay(5000);
+    HAL_Delay(5000-1);
     LED3_OFF();
 
     // 回到主道

@@ -33,7 +33,7 @@ Gray_Pin_t Gray_Read(void)
   else
   {
     tmp = val;
-    HAL_Delay(2);
+    HAL_Delay(0);
   }
 
   return val_old;

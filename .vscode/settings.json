@@ -6,6 +6,7 @@
         "Posi",
         "SCLK",
         "SDIN",
+        "USDL",
         "WKUP"
     ],
     "C_Cpp.default.compilerPath": ""

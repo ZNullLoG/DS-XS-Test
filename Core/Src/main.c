@@ -409,7 +409,7 @@ static void MX_TIM9_Init(void)
     Error_Handler();
   }
   sConfigOC.OCMode = TIM_OCMODE_PWM1;
-  sConfigOC.Pulse = 4-1;
+  sConfigOC.Pulse = 2-1;
   sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
   sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
   if (HAL_TIM_PWM_ConfigChannel(&htim9, &sConfigOC, TIM_CHANNEL_1) != HAL_OK)
@@ -454,7 +454,7 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(GPIOA, LED2_Pin|LED3_Pin, GPIO_PIN_SET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOE, DL_Trig_Pin|DR_Trig_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOE, USDL_Trig_Pin|USDR_Trig_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pins : Key1_Pin Key0_Pin CR1_Pin CL1_Pin
                            CR2_Pin CL2_Pin CR3_Pin CL3_Pin
@@ -486,10 +486,10 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : DL_Trig_Pin DR_Trig_Pin */
-  GPIO_InitStruct.Pin = DL_Trig_Pin|DR_Trig_Pin;
+  /*Configure GPIO pins : USDL_Trig_Pin USDR_Trig_Pin */
+  GPIO_InitStruct.Pin = USDL_Trig_Pin|USDR_Trig_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Pull = GPIO_PULLDOWN;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
 
