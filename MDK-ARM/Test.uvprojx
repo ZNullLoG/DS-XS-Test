@@ -454,6 +454,16 @@
               <FileType>1</FileType>
               <FilePath>..\Core\Src\tim_ic_capture_callback.c</FilePath>
             </File>
+            <File>
+              <FileName>start.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Core\Src\start.c</FilePath>
+            </File>
+            <File>
+              <FileName>delay_us.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Core\Src\delay_us.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

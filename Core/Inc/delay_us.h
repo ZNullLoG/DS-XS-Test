@@ -4,13 +4,6 @@
 #include "main.h"
 
 // 用 DWT 或简单空循环实现微秒暂停
-inline void DelayUs(uint32_t us)
-{
-    uint32_t cycles = us * (SystemCoreClock / 1000000U / 4U);
-    while (cycles--)
-    {
-        __NOP();
-    }
-}
+void DelayUs(uint32_t us);
 
 #endif /* __DELAY_US_H */

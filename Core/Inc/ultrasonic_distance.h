@@ -15,7 +15,7 @@ void USD_Init(void);
 // 主意: 超声波测距耗时较长，
 // 如果在测量未完成时使用同一个传感器
 // USD_L/R 将会自动阻塞直到测量完成
-void USD_Start();
+void USD_Start(void);
 
 // 启用左超声波
 // distance 超声波测距返回值，未完成时返回-1.0f
@@ -27,6 +27,6 @@ void USD_R(float *distance);
 
 // 超声波中断处理服务
 // 将其放入中断处理并传入参数
-inline void USD_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim);
+void USD_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim);
 
 #endif /* __ULTRASONIC_DISTANCE_H */
