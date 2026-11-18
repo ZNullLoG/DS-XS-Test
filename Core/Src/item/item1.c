@@ -78,6 +78,8 @@ void item1(void)
         P = 1;
     else if (usd_right > 60.0f)
         P = 2;
+    else
+        P = 0;
 
     // 转向
     if (P == 1)

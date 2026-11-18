@@ -2,6 +2,7 @@
 #include "menu.h"
 #include "led.h"
 #include "motor_path_find.h"
+#include "ultrasonic_distance.h"
 
 void item3(void)
 {
@@ -10,12 +11,14 @@ void item3(void)
     uint8_t count;     // 探头计数值
     uint8_t count_old; // 探头计数值(旧)
     uint8_t i;         // 用于循环
+    float usd_left;    // 超声波左测距
+    float usd_right;   // 超声波右测距
 
     OLED_ShowString(16, 48, "Auto Reset");
     OLED_Refresh();
 
     LED2_ON();
-    HAL_Delay(6000-1); // 延时启动
+    HAL_Delay(6000 - 1); // 延时启动
     LED2_OFF();
 
     // 回到主道
@@ -39,7 +42,21 @@ void item3(void)
         if (count > Gray_MAX && count == count_old)
         {
             // 超声波检查
-            TODO();
+            USD_L(&usd_left);
+            USD_L(&usd_right);
+            USD_Start();
+
+            while (usd_left == -1.0f || usd_right == -1.0f)
+            {
+                DelayUs(50);
+            }
+
+            if (usd_left >= 60.0f)
+                P = 1;
+            else if (usd_right > 60.0f)
+                P = 2;
+            else
+                P = 0;
 
             if (0)
             {
@@ -87,7 +104,7 @@ void item3(void)
     for (i = 0; i < 64; i++)
     {
         LED3_ON();
-        HAL_Delay(60-1);
+        HAL_Delay(60 - 1);
         LED3_OFF();
     }
 }
