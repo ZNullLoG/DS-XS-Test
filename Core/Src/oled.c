@@ -128,7 +128,7 @@ void OLED_ClearPoint(uint8_t x, uint8_t y)
         return;
     }
 
-    OLED_GRAM[y / 8U][x] &= (uint8_t)~(1U << (y % 8));
+    OLED_GRAM[y / 8U][x] &= (uint8_t)~(1 << (y % 8));
 }
 
 // 画线

@@ -26,10 +26,10 @@ void Motor_Init(void)
     // 对齐转速
     Motor_LeftSpeed(0.6f);
     Motor_RightSpeed(0.6f);
-    HAL_Delay(100-1);
+    HAL_Delay(100 - 1);
     __HAL_TIM_SET_COUNTER(&Encoder_ML, 0);
     __HAL_TIM_SET_COUNTER(&Encoder_MR, 0);
-    HAL_Delay(2000-1);
+    HAL_Delay(2000 - 1);
     speed_ratio = Motor_GetRightEncoder() / Motor_GetLeftEncoder();
 
     // 停止电机

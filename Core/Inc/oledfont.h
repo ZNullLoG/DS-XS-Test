@@ -1,5 +1,5 @@
-#ifndef __OLEDFONT_H
-#define __OLEDFONT_H
+#ifndef __OLED_FONT_H
+#define __OLED_FONT_H
 
 // 常用ASCII表
 // 偏移量32
@@ -106,4 +106,4 @@ const unsigned char asc2[95][16]={
 // Chinese
 unsigned char Hzk[1][16];
 
-#endif
+#endif /* __OLED_FONT_H */

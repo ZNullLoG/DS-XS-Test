@@ -14,7 +14,7 @@ void USD_Init(void)
 
 void USD_Start()
 {
-    HAL_Delay(0);
+    DelayUs(80);
     __HAL_TIM_SET_COUNTER(&Echo_USD, 0);
     HAL_GPIO_TogglePin(USDL_Trig_GPIO_Port, USDL_Trig_Pin, GPIO_PIN_RESET);
 }
@@ -24,7 +24,7 @@ void USD_L(float *distance)
     // 阻塞
     while (*distance = -1.0f)
     {
-        HAL_Delay(0);
+        DelayUs(50);
     }
 
     *distance = -1.0f;
@@ -37,10 +37,36 @@ void USD_R(float *distance)
     // 阻塞
     while (*distance = -1.0f)
     {
-        HAL_Delay(0);
+        DelayUs(50);
     }
 
     *distance = -1.0f;
     distanceR = distance;
     HAL_GPIO_WritePin(USDL_Trig_GPIO_Port, USDL_Trig_Pin, GPIO_PIN_SET);
+}
+
+inline void USD_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
+{
+    static L_rise, L_fall, R_rise, R_fall;
+    if (htim->Instance == Echo_USD.Instance)
+    {
+        if (htim->Channel == HAL_TIM_ACTIVE_CHANNEL_1)
+        {
+            L_rise = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_1);
+        }
+        else if (htim->Channel == HAL_TIM_ACTIVE_CHANNEL_2)
+        {
+            L_fall = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_2);
+            distanceL = (float)(L_fall - L_rise) * USD_SPEED / 10;
+        }
+        if (htim->Channel == HAL_TIM_ACTIVE_CHANNEL_3)
+        {
+            R_rise = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_1);
+        }
+        else if (htim->Channel == HAL_TIM_ACTIVE_CHANNEL_4)
+        {
+            R_fall = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_2);
+            distanceL = (float)(R_fall - R_rise) * USD_SPEED / 10;
+        }
+    }
 }

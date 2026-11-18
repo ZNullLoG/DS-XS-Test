@@ -6,10 +6,10 @@
 #include "gray_8way.h"
 #include "PID.h"
 
-#define MOTOR_BASE 0.5f          // 电机基础速度
-#define MOTOR_TURN 0.75f         // 电机转弯速度
-#define MOTOR_GRAY_SPACING 10.0f // 电机与灰度传感器距离(cm)
-#define MOTOR_ENCODER_LEN 1.2f   // 编码器对应的轮胎半径(cm)
+#define MOTOR_BASE (float)0.5          // 电机基础速度
+#define MOTOR_TURN (float)0.75         // 电机转弯速度
+#define MOTOR_GRAY_SPACING (float)10.0 // 电机与灰度传感器距离(cm)
+#define MOTOR_ENCODER_LEN (float)1.2   // 编码器对应的轮胎半径(cm)
 
 // 电机寻路初始化
 void Motor_PathFind_Init(PID_t *pid_left, PID_t *pid_right);

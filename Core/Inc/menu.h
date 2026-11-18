@@ -5,9 +5,9 @@
 #include "key.h"
 #include "oled.h"
 
-#define MENU_ITEM_NUM 4  // 菜单项总数
-#define MENU_ROWS 3      // 屏幕可显示的行数
-#define MENU_ITEM_LEN 14 // 每个菜单项名称的最大字节数
+#define MENU_ITEM_NUM (uint8_t)4  // 菜单项总数
+#define MENU_ROWS (uint8_t)3      // 屏幕可显示的行数
+#define MENU_ITEM_LEN (uint8_t)14 // 每个菜单项名称的最大字节数
 
 // 菜单项名称：顺序与 menu.c 中的 item0()~item7() 一一对应
 #define MENU_ITEM_LIST \
