@@ -35,7 +35,7 @@ void Motor_Init(void)
     __HAL_TIM_SET_COUNTER(&Encoder_ML, 0);
     __HAL_TIM_SET_COUNTER(&Encoder_MR, 0);
     HAL_Delay(2000 - 1);
-    speed_ratio = Motor_GetRightEncoder() / Motor_GetLeftEncoder();
+    speed_ratio = (float)Motor_GetLeftEncoder() / Motor_GetRightEncoder();
 
     // 停止电机
     Motor_LeftSpeed(0.0f);
@@ -46,8 +46,8 @@ void Motor_LeftSpeed(float speed)
 {
     float s = 0.0f;
 
-    if (speed > 0.9f)
-        s = 0.9f;
+    if (speed > 0.8f)
+        s = 0.8f;
     else if (speed < 0.0f)
         s = 0.0f;
     else
@@ -61,8 +61,8 @@ void Motor_RightSpeed(float speed)
 {
     float s = 0.0f;
 
-    if (speed > 0.9f)
-        s = 0.9f;
+    if (speed > 0.8f)
+        s = 0.8f;
     else if (speed < 0.0f)
         s = 0.0f;
     else
