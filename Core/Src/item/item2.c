@@ -6,11 +6,10 @@
 
 void item2(void)
 {
-    uint8_t P = 0;     // 车位信息：0：无车位 1：左车位(待测) 2：右车位(已测) 3: 右车位(待测)
-    float pos;         // 质心偏移量
-    uint8_t count;     // 探头计数值
-    uint8_t count_old; // 探头计数值(旧)
-    uint8_t i;         // 用于循环
+    uint8_t P = 0; // 车位信息：0：无车位 1：左车位(待测) 2：右车位(已测) 3: 右车位(待测)
+    float pos;     // 质心偏移量
+    uint8_t count; // 探头计数值
+    uint8_t i;     // 用于循环
     // float usd_left;    // 超声波左测距
     float usd_right; // 超声波右测距
 
@@ -51,25 +50,30 @@ void item2(void)
                 else
                     P = 0;
                 */
-                USD_L(&usd_right);
+                USD_R(&usd_right);
                 USD_Start();
 
-                while (usd_right == -1.0f)
+                i = 0;
+                while (usd_right == -1.0f && i < 255)
                 {
-                    DelayUs(50);
+                    DelayUs(160);
+                    i++;
+                    if (i > 196)
+                    {
+                        usd_right = 60.0f;
+                        Motor_LeftSpeed(0.0f);
+                        Motor_RightSpeed(0.0f);
+                    }
                 }
 
                 if (usd_right < 60.0f && P != 1)
                 {
-                    // 前进3cm
-                    Motor_FixLenControl(3.0f);
-
-                    Motor_TurnControl(2);
+                    Motor_TurnControl(2, 1);
                     P = 1;
                 }
                 else if (usd_right < 60.0f && P == 1)
                 {
-                    Motor_TurnControl(2);
+                    Motor_TurnControl(2, 0);
                     Motor_Forward();
                     P = 0;
                 }
@@ -92,7 +96,7 @@ void item2(void)
     // 转向
     if (P == 2)
     {
-        Motor_TurnControl(-1);
+        Motor_TurnControl(-1, 1);
     }
 
     // 后退直到离开红线

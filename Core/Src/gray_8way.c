@@ -33,7 +33,6 @@ Gray_Pin_t Gray_Read(void)
   else
   {
     tmp = val;
-    HAL_Delay(0);
   }
 
   return val_old;
@@ -55,7 +54,7 @@ Gray_Pin_t Gray_toPos(float *pos, uint8_t *count)
     // 此处为白色背景、黑红线
     if (!(val & (1 << i)))
     {
-      err += (i - 4);
+      err += (i << 1) - 7;
       (*count)++;
     }
   }
@@ -64,7 +63,6 @@ Gray_Pin_t Gray_toPos(float *pos, uint8_t *count)
   if (*count > Gray_MAX)
   {
     *pos = 0;
-    return val;
   }
   // 丢线 利用上一次的偏差找回
   else if (*count == 0 && (err_old == 1 || err_old == -1))
@@ -81,6 +79,10 @@ Gray_Pin_t Gray_toPos(float *pos, uint8_t *count)
     *pos += GRAY_ALPHA * (pos_old - *pos);
 
     pos_old = *pos;
+  }
+  else
+  {
+    *pos = 0;
   }
 
   return val;

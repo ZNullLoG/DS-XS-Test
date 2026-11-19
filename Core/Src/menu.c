@@ -16,7 +16,7 @@ static void Menu_Draw(uint8_t item)
     uint8_t i;
 
     OLED_Clear();
-    for (i = 0; i < MENU_ROWS; i++)
+    for (i = 0; i < MENU_ROWS - top + 1; i++)
     {
         OLED_ShowString(8, i * 24, menu_items[top + i]);
     }

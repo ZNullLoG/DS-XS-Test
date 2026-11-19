@@ -15,6 +15,8 @@ void USD_Init(void)
 void USD_Start()
 {
     DelayUs(80);
+
+    __HAL_TIM_CLEAR_FLAG(&Echo_USD, TIM_FLAG_UPDATE);
     __HAL_TIM_SET_COUNTER(&Echo_USD, 0);
     HAL_GPIO_WritePin(USDL_Trig_GPIO_Port, USDL_Trig_Pin, GPIO_PIN_RESET);
     HAL_GPIO_WritePin(USDR_Trig_GPIO_Port, USDR_Trig_Pin, GPIO_PIN_RESET);
@@ -46,7 +48,15 @@ void USD_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
         else if (htim->Channel == HAL_TIM_ACTIVE_CHANNEL_2)
         {
             L_fall = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_2);
-            *distanceL = (float)(L_fall - L_rise) * USD_SPEED / 20000; // 单位+往返距离
+            if (distanceL != NULL)
+            {
+                *distanceL = (float)(L_fall - L_rise) * USD_SPEED / 20000; // 单位+往返距离
+
+                if (__HAL_TIM_GET_FLAG(htim, TIM_FLAG_UPDATE)) // 溢出修复
+                {
+                    *distanceL = (65536.0f * USD_SPEED / 20000) + *distanceL;
+                }
+            }
         }
         if (htim->Channel == HAL_TIM_ACTIVE_CHANNEL_3)
         {
@@ -55,7 +65,15 @@ void USD_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
         else if (htim->Channel == HAL_TIM_ACTIVE_CHANNEL_4)
         {
             R_fall = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_4);
-            *distanceR = (float)(R_fall - R_rise) * USD_SPEED / 20000; // 单位+往返距离
+            if (distanceR != NULL)
+            {
+                *distanceR = (float)(R_fall - R_rise) * USD_SPEED / 20000; // 单位+往返距离
+
+                if (__HAL_TIM_GET_FLAG(htim, TIM_FLAG_UPDATE)) // 溢出修复
+                {
+                    *distanceR = (65536.0f * USD_SPEED / 20000) + *distanceR;
+                }
+            }
         }
     }
 }

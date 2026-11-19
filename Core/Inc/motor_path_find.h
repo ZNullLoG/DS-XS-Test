@@ -9,7 +9,7 @@
 #define MOTOR_BASE (float)0.3          // 电机基础速度
 #define MOTOR_TURN (float)0.2          // 电机转弯速度
 #define MOTOR_GRAY_SPACING (float)10.0 // 电机与灰度传感器距离(cm)
-#define MOTOR_ENCODER_LEN (float)1.2   // 编码器对应的轮胎半径(cm)
+#define MOTOR_ENCODER_LEN (float)1.9   // 编码器对应的轮胎半径(cm)
 
 // 电机寻路初始化
 void Motor_PathFind_Init(PID_t *pid_left, PID_t *pid_right);
@@ -29,9 +29,10 @@ void Motor_FixLenControl(float len);
 // 自动停止
 // dir 转向要经过的分叉口分支
 // dir<0: 左转, dir>0: 右转
+// forward 是否进行前进校准(先前进一段距离再转弯)
 // 例如 0: 直行 1: 转向后遇到的第一分支 2:...
 // 分支判断未完成：暂不需要
-void Motor_TurnControl(int8_t dir);
+void Motor_TurnControl(int8_t dir, int8_t forward);
 
 // 电机前进控制模式
 void Motor_Forward(void);

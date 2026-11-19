@@ -59,21 +59,19 @@ void item0(void)
         Motor_PosPIDControl(pos);
     }
 
-    // 前进8cm
-    Motor_FixLenControl(8.0f);
-
     // 转向
     if (P == 0)
     {
-        Motor_TurnControl(1);
+        Motor_TurnControl(1, 1);
     }
     else if (P == 1)
     {
-        Motor_TurnControl(-1);
+        Motor_TurnControl(-1, 1);
     }
 
     // 后退直到离开红线
     Motor_Backward();
+    Gray_toPos(&pos, &count);
     while (count == 0)
     {
         Gray_toPos(&pos, &count);
@@ -81,7 +79,7 @@ void item0(void)
     }
 
     // 后退10cm
-    Motor_FixLenControl(5.0f);
+    Motor_FixLenControl(10.0f);
 
     // 停车5s
     LED3_ON();
@@ -100,11 +98,11 @@ void item0(void)
     // 转向
     if (P == 0)
     {
-        Motor_TurnControl(-1);
+        Motor_TurnControl(-1, 1);
     }
     else if (P == 1)
     {
-        Motor_TurnControl(1);
+        Motor_TurnControl(1, 1);
     }
 
     // 主道行驶

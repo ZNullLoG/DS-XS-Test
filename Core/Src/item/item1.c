@@ -53,7 +53,7 @@ void item1(void)
         // 分叉口，仅计数一次
         if (count > Gray_MAX)
         {
-            P -= 2;
+            L--;
             while (count > Gray_MAX - 2)
             {
                 Gray_toPos(&pos, &count);
@@ -82,12 +82,20 @@ void item1(void)
     else
         P = 0;
     */
-    USD_L(&usd_right);
+    USD_R(&usd_right);
     USD_Start();
 
-    while (usd_right == -1.0f)
+    i = 0;
+    while (usd_right == -1.0f && i < 255)
     {
-        DelayUs(50);
+        DelayUs(160);
+        i++;
+        if (i > 196)
+        {
+            usd_right = 60.0f;
+            Motor_LeftSpeed(0.0f);
+            Motor_RightSpeed(0.0f);
+        }
     }
 
     if (usd_right >= 60.0f)
@@ -95,17 +103,14 @@ void item1(void)
     else
         P = 1;
 
-    // 前进3cm
-    Motor_FixLenControl(3.0f);
-
     // 转向
     if (P == 1)
     {
-        Motor_TurnControl(1);
+        Motor_TurnControl(1, 1);
     }
     else if (P == 2)
     {
-        Motor_TurnControl(-1);
+        Motor_TurnControl(-1, 1);
     }
 
     // 后退直到离开红线

@@ -76,7 +76,7 @@ void item3(void)
 
     // 转向
     // 目前为右转优先，可修改，但无必要
-    Motor_TurnControl(1);
+    Motor_TurnControl(1, 1);
 
     while (P == 0)
     {
@@ -97,11 +97,11 @@ void item3(void)
     // 转向
     if (P == 1)
     {
-        Motor_TurnControl(1);
+        Motor_TurnControl(1, 1);
     }
     else if (P == 2)
     {
-        Motor_TurnControl(-1);
+        Motor_TurnControl(-1, 1);
     }
 
     // 后退直到离开红线

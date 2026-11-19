@@ -26,7 +26,7 @@ void Motor_FixLenControl(float len)
 {
     float left_len = 0;  // 左电机编码器步长总数
     float right_len = 0; // 右电机编码器步长总数
-    uint8_t abs;         // 绝对值计算缓冲位
+    int16_t abs;         // 绝对值计算缓冲位
 
     // 最小速度缓冲
     Motor_LeftSpeed(MOTOR_MIN + PID(_pid_left, 0, 0));
@@ -38,9 +38,9 @@ void Motor_FixLenControl(float len)
     while (left_len < len || right_len < len)
     {
         abs = Motor_GetLeftEncoder();
-        left_len += (abs > 0 ? abs : -abs) * MOTOR_ENCODER_LEN;
+        left_len += (abs > 0 ? abs : -abs) * MOTOR_ENCODER_SIZE * MOTOR_ENCODER_LEN;
         abs = Motor_GetRightEncoder();
-        right_len += (abs > 0 ? abs : -abs) * MOTOR_ENCODER_LEN;
+        right_len += (abs > 0 ? abs : -abs) * MOTOR_ENCODER_SIZE * MOTOR_ENCODER_LEN;
 
         // 计算PID输出
         Motor_LeftSpeed(MOTOR_BASE + PID(_pid_left, right_len - left_len, 0));
@@ -50,14 +50,19 @@ void Motor_FixLenControl(float len)
     Motor_Stop();
 }
 
-void Motor_TurnControl(int8_t dir)
+void Motor_TurnControl(int8_t dir, int8_t forward)
 {
-    Gray_Pin_t gray_pin = Gray_Read();
+    Gray_Pin_t gray_pin;
     float pos = 0;
 
     uint8_t count; // 赛博垃圾
 
-    Motor_FixLenControl(MOTOR_GRAY_SPACING);
+    if (forward)
+    {
+        Motor_FixLenControl(MOTOR_GRAY_SPACING);
+    }
+
+    gray_pin = Gray_Read();
 
     while (dir != 0)
     {
