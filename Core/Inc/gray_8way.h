@@ -17,7 +17,7 @@ Gray_Pin_t Gray_Read(void);
 // count  探头计数值
 // return 探头信息
 #define GRAY_ALPHA (float)0.875 // 抖动缓冲系数：越小变化越快
-#define Gray_MAX (uint8_t)6     // 探头计数停运值：超过时判断为分叉口
+#define Gray_MAX (uint8_t)7     // 探头计数停运值：超过时判断为分叉口
 #define GRAY_REVERSE 1          // 探头灰度值取反
 Gray_Pin_t Gray_toPos(float *pos, uint8_t *count);
 
