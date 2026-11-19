@@ -31,7 +31,6 @@ void Motor_FixLenControl(float len);
 // dir<0: 左转, dir>0: 右转
 // forward 是否进行前进校准(先前进一段距离再转弯)
 // 例如 0: 直行 1: 转向后遇到的第一分支 2:...
-// 分支判断未完成：暂不需要
 void Motor_TurnControl(int8_t dir, int8_t forward);
 
 // 电机前进控制模式

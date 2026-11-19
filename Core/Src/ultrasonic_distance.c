@@ -1,4 +1,5 @@
 #include "ultrasonic_distance.h"
+#include "delay_us.h"
 
 static float *distanceL; // 左距离缓冲
 static float *distanceR; // 右距离缓冲

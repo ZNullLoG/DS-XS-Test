@@ -3,6 +3,7 @@
 #include "led.h"
 #include "motor_path_find.h"
 #include "ultrasonic_distance.h"
+#include "delay_us.h"
 
 void item1(void)
 {

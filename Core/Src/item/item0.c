@@ -106,6 +106,7 @@ void item0(void)
     }
 
     // 主道行驶
+    Motor_Forward();
     while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);

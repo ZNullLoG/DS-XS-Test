@@ -2,7 +2,6 @@
 #include "menu.h"
 #include "led.h"
 #include "motor_path_find.h"
-#include "ultrasonic_distance.h"
 
 void item3(void)
 {

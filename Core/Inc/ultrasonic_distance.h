@@ -2,7 +2,6 @@
 #define __ULTRASONIC_DISTANCE_H
 
 #include "main.h"
-#include "delay_us.h"
 
 extern TIM_HandleTypeDef htim1;
 

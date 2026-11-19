@@ -1,4 +1,5 @@
 #include "gray_8way.h"
+#include "delay_us.h"
 
 Gray_Pin_t Gray_Read_Fast(void)
 {
@@ -23,19 +24,20 @@ Gray_Pin_t Gray_Read_Fast(void)
 Gray_Pin_t Gray_Read(void)
 {
   uint8_t val = Gray_Read_Fast();
-  static uint8_t val_old, tmp = 0;
+  uint8_t val_old;
 
-  // 1次去抖
-  if (val == tmp)
+  DelayUs(60);
+  val_old = Gray_Read_Fast();
+
+  // 去抖
+  while (val != val_old)
   {
     val_old = val;
-  }
-  else
-  {
-    tmp = val;
+    DelayUs(30);
+    val = Gray_Read_Fast();
   }
 
-  return val_old;
+  return val;
 }
 
 Gray_Pin_t Gray_toPos(float *pos, uint8_t *count)
