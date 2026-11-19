@@ -54,6 +54,7 @@ void item0(void)
                 Gray_toPos(&pos, &count);
                 Motor_PosPIDControl(pos);
             }
+            HAL_Delay(16-1);
         }
 
         Motor_PosPIDControl(pos);
