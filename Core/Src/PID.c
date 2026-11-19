@@ -18,7 +18,7 @@ void PID_Init(PID_t *pid, float kp, float ki, float kd, float min_err, float i_m
 
 float PID(PID_t *pid, float val, float val_target)
 {
-  float err = val_target - val;
+  float err = val - val_target;
   float out, p_out, i_out, d_out;
 
   // 最小误差处理
@@ -46,12 +46,10 @@ float PID(PID_t *pid, float val, float val_target)
   // 输出计算
   out = p_out + i_out + d_out;
   // 输出截断
-  if ((out > 0.0f ? out : -out) < pid->min_out)
-    out = 0;
+  if (out < pid->min_out)
+    out = pid->min_out;
   else if (out > pid->max_out)
     out = pid->max_out;
-  else if (out < -pid->max_out)
-    out = -pid->max_out;
 
   pid->err_old = err;
   return out;
