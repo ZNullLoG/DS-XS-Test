@@ -68,6 +68,9 @@ void start(void)
         HAL_Delay(10 - 1);
     }
 
+    Motor_LeftSpeed(0.0f);
+    Motor_RightSpeed(0.0f);
+
     // 进入菜单主循环
     Menu_Run();
 }
