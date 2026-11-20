@@ -1,3 +1,76 @@
 #include "main.h"
+#include "menu.h"
+#include "PID.h"
+#include "motor_path_find.h"
+#include "ultrasonic_distance.h"
 
-void start(void);
+static inline void start(void)
+{
+    PID_t pid_motor_left, pid_motor_right; // 电机PID
+
+    PID_Init(&pid_motor_left, 0.65f, 0.0625f, 0.0625f, 0.0025f, 0.125f, 0.5f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_right, 0.65f, 0.0625f, 0.0625f, 0.0025f, 0.125f, 0.5f, -0.3f, 0.3f);
+
+    // 初始化
+    OLED_Init();
+    USD_Init();
+
+    // 等待初始化电机
+    while (!(Key_Scan() & KEY_WKUP_Scan))
+    {
+        OLED_ShowString(0, 8, "[WKUP] start");
+        OLED_ShowString(0, 32, "Watch out for");
+        OLED_ShowString(16, 48, "the motor!");
+        OLED_Refresh();
+    }
+    HAL_Delay(2000);
+    Motor_Init();
+    Motor_PathFind_Init(&pid_motor_left, &pid_motor_right);
+
+    // Test
+    float speedL = 0.0f, speedR = 0.0f, pos = 0.0f;
+    uint8_t count = 0;
+    while (!(Key_Scan() & KEY_WKUP_Scan))
+    {
+        Gray_toPos(&pos, &count);
+
+        speedL = MOTOR_BASE + PID(&pid_motor_left, pos, 0);
+        speedR = MOTOR_BASE + PID(&pid_motor_right, -pos, 0);
+
+        Motor_LeftSpeed(speedL);
+        Motor_RightSpeed(speedR);
+        OLED_Clear();
+        if (pos < 0)
+        {
+            pos = -pos;
+            OLED_ShowChar(16, 0, '-');
+        }
+        else
+            OLED_ShowChar(16, 0, ' ');
+        OLED_ShowNum(24, 0, pos * 1000, 3);
+        if (speedL < 0)
+        {
+            speedL = -speedL;
+            OLED_ShowChar(16, 16, '-');
+        }
+        else
+            OLED_ShowChar(16, 16, ' ');
+        OLED_ShowNum(24, 16, speedL * 1000, 3);
+        if (speedR < 0)
+        {
+            speedR = -speedR;
+            OLED_ShowChar(16, 32, '-');
+        }
+        else
+            OLED_ShowChar(16, 32, ' ');
+        OLED_ShowNum(24, 32, speedR * 1000, 3);
+        OLED_Refresh();
+        HAL_Delay(10 - 1);
+    }
+
+    Motor_LeftSpeed(0.0f);
+    Motor_RightSpeed(0.0f);
+
+    // 进入菜单主循环
+    Menu_Run();
+}
