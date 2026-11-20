@@ -1,11 +1,15 @@
 {
     "cSpell.words": [
+        "CYCCNT",
+        "CYCCNTENA",
+        "DEMCR",
         "GPIO",
         "htim",
         "OLED",
         "Posi",
         "SCLK",
         "SDIN",
+        "TRCENA",
         "USDL",
         "USDR",
         "WKUP"

@@ -7,8 +7,7 @@ void item3(void)
 {
     uint8_t P_start = 0;      // 起始车位：1~8，单数左，双数右
     uint8_t P_end = 0;        // 目标车位：1~8
-    uint8_t rows = 0;         // 需要经过的路口数
-    uint8_t n;                // 剩余路口数
+    uint8_t L = 0;            // 需要经过的行数
     int8_t dir;               // 转向方向：单数左，双数右
     float pos;                // 质心偏移量
     uint8_t count;            // 探头计数值
@@ -64,9 +63,9 @@ void item3(void)
 
     // 车位号换算为路口序号：1/2 为第 1 个路口，3/4 为第 2 个，依此类推
     if (P_end >= P_start)
-        rows = ((P_end + 1) / 2) - ((P_start + 1) / 2);
+        L = ((P_end + 1) / 2) - ((P_start + 1) / 2);
     else
-        rows = ((P_start + 1) / 2) - ((P_end + 1) / 2);
+        L = ((P_start + 1) / 2) - ((P_end + 1) / 2);
 
     // 已在目标车位
     if (P_start == P_end)
@@ -95,15 +94,15 @@ void item3(void)
 
     // 主道行驶
     Motor_Forward();
-    n = rows;
-    while (n > 0)
+    i = L;
+    while (i > 0)
     {
         Gray_toPos(&pos, &count);
 
         // 分叉口，仅计数一次
         if (count > Gray_MAX)
         {
-            n--;
+            i--;
             while (count > Gray_MAX - 2)
             {
                 Gray_toPos(&pos, &count);
@@ -120,7 +119,7 @@ void item3(void)
         dir = (P_end & 0x01) ? 1 : -1;
     else
         dir = (P_end & 0x01) ? -1 : 1;
-    Motor_TurnControl(dir, (rows != 0) ? 1 : 0);
+    Motor_TurnControl(dir, (L != 0) ? 1 : 0);
 
     // 停车
     for (i = 0; i < 64; i++)

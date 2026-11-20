@@ -14,12 +14,11 @@ void Motor_PathFind_Init(PID_t *pid_left, PID_t *pid_right)
 
 void Motor_PosPIDControl(float pos)
 {
-    if (motor_mode)
-        pos = -pos;
+    float err = motor_mode ? -pos : pos;
 
     // 在基准速度上叠加差速修正，保持两轮同向前进
-    Motor_LeftSpeed(MOTOR_BASE + PID(_pid_left, pos, 0));
-    Motor_RightSpeed(MOTOR_BASE + PID(_pid_right, -pos, 0));
+    Motor_LeftSpeed(MOTOR_BASE + PID(_pid_left, err, 0.0f));
+    Motor_RightSpeed(MOTOR_BASE + PID(_pid_right, -err, 0.0f));
 }
 
 void Motor_FixLenControl(float len)
@@ -35,8 +34,8 @@ void Motor_FixLenControl(float len)
     }
 
     // 最小速度缓冲
-    Motor_LeftSpeed(MOTOR_MIN + PID(_pid_left, 0, 0));
-    Motor_RightSpeed(MOTOR_MIN + PID(_pid_right, 0, 0));
+    Motor_LeftSpeed(MOTOR_MIN + PID(_pid_left, 0.0f, 0.0f));
+    Motor_RightSpeed(MOTOR_MIN + PID(_pid_right, 0.0f, 0.0f));
 
     Motor_GetLeftEncoder();  // 清零
     Motor_GetRightEncoder(); // 清零
@@ -49,8 +48,8 @@ void Motor_FixLenControl(float len)
         right_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_SIZE * MOTOR_ENCODER_LEN;
 
         // 计算PID输出
-        Motor_LeftSpeed(MOTOR_BASE + PID(_pid_left, right_len - left_len, 0));
-        Motor_RightSpeed(MOTOR_BASE + PID(_pid_right, left_len - right_len, 0));
+        Motor_LeftSpeed(MOTOR_BASE + PID(_pid_left, right_len - left_len, 0.0f));
+        Motor_RightSpeed(MOTOR_BASE + PID(_pid_right, left_len - right_len, 0.0f));
     }
 
     Motor_Stop();
@@ -60,6 +59,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
 {
     Gray_Pin_t gray_pin;
     float pos = 0;
+    float speed;
 
     uint8_t count = 0; // 赛博垃圾
 
@@ -102,8 +102,9 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
         while (pos > 0.0625f)
         {
             // 此处不使用PID，如有需要，可进行优化
-            Motor_LeftSpeed(MOTOR_TURN * pos + MOTOR_MIN * (1 - pos));
-            Motor_RightSpeed(MOTOR_TURN * pos + MOTOR_MIN * (1 - pos));
+            speed = MOTOR_TURN * pos + MOTOR_MIN * (1.0f - pos);
+            Motor_LeftSpeed(speed);
+            Motor_RightSpeed(speed);
 
             Gray_toPos(&pos, &count);
             pos = pos > 0 ? pos : -pos;
