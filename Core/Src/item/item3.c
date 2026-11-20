@@ -7,7 +7,7 @@ void item3(void)
 {
     uint8_t P_start = 0;      // 起始位
     uint8_t P_end = 0;        // 终止位
-    uint8_t P;                // 车位信息：0：无车位 1：左车位 2：右车位
+    int8_t P;                 // 车位信息：0：无车位 1：左车位 2：右车位
     float pos;                // 质心偏移量
     uint8_t count;            // 探头计数值
     uint8_t count_old;        // 探头计数值(旧)
@@ -64,9 +64,43 @@ void item3(void)
     HAL_Delay(6000 - 1); // 延时启动
     LED2_OFF();
 
+    P = P_end - P_start;
+    P = P > 0 ? P : -P;
+
+    Gray_toPos(&pos, &count);
+
+    if (P <= 1)
+    {
+        Motor_Forward();
+        Motor_FixLenControl(10.0f); // 前进10cm
+        while (count < Gray_MAX)
+        {
+            Gray_toPos(&pos, &count);
+            Motor_PosPIDControl(pos);
+        }
+
+        HAL_Delay(16-1);
+
+        while (count > Gray_MAX)
+        {
+            Gray_toPos(&pos, &count);
+            Motor_PosPIDControl(pos);
+        }
+
+        HAL_Delay(16-1);
+
+        while (count != 0)
+        {
+            Gray_toPos(&pos, &count);
+            Motor_PosPIDControl(pos);
+        }
+
+        Motor_FixLenControl(10.0f); // 前进10cm
+    }
+
     // 回到主道
     Motor_Forward();
-    Motor_FixLenControl(5.0f); // 前进5cm
+    Motor_FixLenControl(10.0f); // 前进10cm
     while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);

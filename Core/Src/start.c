@@ -8,8 +8,8 @@ void start(void)
 {
     PID_t pid_motor_left, pid_motor_right; // 电机PID
 
-    PID_Init(&pid_motor_left, 0.5f, 0.0625f, 0.0025f, 0.0025f, 0.0625f, 0.25f, -0.1f, 0.1f);
-    PID_Init(&pid_motor_right, 0.5f, 0.0625f, 0.0025f, 0.0025f, 0.0625f, 0.25f, -0.1f, 0.1f);
+    PID_Init(&pid_motor_left, 0.65f, 0.0625f, 0.0025f, 0.0025f, 0.0625f, 0.25f, -0.12f, 0.12f);
+    PID_Init(&pid_motor_right, 0.65f, 0.0625f, 0.0025f, 0.0025f, 0.0625f, 0.25f, -0.12f, 0.12f);
 
     // 初始化
     OLED_Init();
@@ -26,6 +26,43 @@ void start(void)
     HAL_Delay(2000);
     Motor_Init();
     Motor_PathFind_Init(&pid_motor_left, &pid_motor_right);
+
+    // Test
+    float speedL, speedR, pos;
+    uint8_t count;
+    while (!(Key_Scan() & KEY_WKUP_Scan))
+    {
+        Gray_toPos(&pos, &count);
+        Motor_LeftSpeed(MOTOR_BASE + PID(&pid_motor_left, pos, 0));
+        Motor_RightSpeed(MOTOR_BASE + PID(&pid_motor_right, -pos, 0));
+        OLED_Clear();
+        if (pos < 0)
+        {
+            pos = -pos;
+            OLED_ShowChar(16, 0, '-');
+        }
+        else
+            OLED_ShowChar(16, 0, ' ');
+        OLED_ShowNum(24, 0, pos * 1000, 3);
+        if (speedL < 0)
+        {
+            speedL = -speedL;
+            OLED_ShowChar(16, 16, '-');
+        }
+        else
+            OLED_ShowChar(16, 16, ' ');
+        OLED_ShowNum(24, 16, speedL * 1000, 3);
+        if (speedR < 0)
+        {
+            speedR = -speedR;
+            OLED_ShowChar(16, 32, '-');
+        }
+        else
+            OLED_ShowChar(16, 32, ' ');
+        OLED_ShowNum(24, 32, speedR * 1000, 3);
+        OLED_Refresh();
+        HAL_Delay(10 - 1);
+    }
 
     // 进入菜单主循环
     Menu_Run();

@@ -63,11 +63,11 @@ void item0(void)
     // 转向
     if (P == 0)
     {
-        Motor_TurnControl(1, 1);
+        Motor_TurnControl(-1, 1);
     }
     else if (P == 1)
     {
-        Motor_TurnControl(-1, 1);
+        Motor_TurnControl(1, 1);
     }
 
     // 后退直到离开红线
@@ -99,11 +99,11 @@ void item0(void)
     // 转向
     if (P == 0)
     {
-        Motor_TurnControl(-1, 1);
+        Motor_TurnControl(1, 1);
     }
     else if (P == 1)
     {
-        Motor_TurnControl(1, 1);
+        Motor_TurnControl(-1, 1);
     }
 
     // 主道行驶
