@@ -58,10 +58,10 @@ Gray_Pin_t Gray_toPos(float *pos, uint8_t *count)
   val = Gray_Read_Fast();
 
   // 统计压线的探头数量和权重
-  for (i = 0, *count = 0; i <= 7; i++)
+  for (i = 1, *count = 0; i <= 8; i++)
   {
     // 此处为白色背景、黑红线
-    if (val & (1 << i))
+    if (val & (1 << (i - 1)))
     {
       err += (i << 1) - 9;
       (*count)++;

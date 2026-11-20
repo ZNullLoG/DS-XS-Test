@@ -6,6 +6,7 @@
 
 static inline void start(void)
 {
+    uint8_t key;
     PID_t pid_motor_left, pid_motor_right; // 电机PID
 
     PID_Init(&pid_motor_left, 0.03f, 0.005f, 0.05f, 0.0025f, 0.125f, 0.25f, -0.3f, 0.3f);
@@ -30,8 +31,19 @@ static inline void start(void)
     // Test
     float speedL = 0.0f, speedR = 0.0f, pos = 0.0f;
     uint8_t count = 0;
-    while (!(Key_Scan() & KEY_WKUP_Scan))
+    key = Key_Scan();
+    while (!(key & KEY_WKUP_Scan))
     {
+        if (key == KEY0_Scan)
+        {
+            Motor_Backward();
+        }
+        else if (key == KEY1_Scan)
+        {
+            Motor_Turn_left();
+        }
+
+        key = Key_Scan();
         Gray_toPos(&pos, &count);
 
         speedL = MOTOR_BASE + PID(&pid_motor_left, pos, 0);
