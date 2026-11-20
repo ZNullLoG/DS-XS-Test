@@ -70,6 +70,9 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
 
     gray_pin = Gray_Read();
 
+    Motor_LeftSpeed(0.0f);
+    Motor_RightSpeed(0.0f);
+
     while (dir != 0)
     {
         // 转到下一路径分支
@@ -79,7 +82,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
 
             HAL_Delay(6 - 1);
             gray_pin = Gray_Read();
-            while ((gray_pin & 0x07) == 0x07) // 判断gray_pin高4位是否全为0，即右侧是否检测到黑线
+            while (gray_pin & 0x07) // 判断gray_pin高4位是否全为0，即右侧是否检测到黑线
             {
                 gray_pin = Gray_Read();
             }
@@ -90,7 +93,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
 
             HAL_Delay(5 - 1);
             gray_pin = Gray_Read();
-            while ((gray_pin & 0xE0) == 0xE0) // 判断gray_pin低4位是否全为0，即左侧是否检测到黑线
+            while (gray_pin & 0xE0) // 判断gray_pin低4位是否全为0，即左侧是否检测到黑线
             {
                 gray_pin = Gray_Read();
             }

@@ -82,8 +82,8 @@ Gray_Pin_t Gray_toPos(float *pos, uint8_t *count)
   else if (*count != 0)
   {
     err_old = err;
-    // 计算质心(归一化 16f: 1+3+5+7)
-    *pos = ((float)err / *count) / 16.0f;
+    // 计算质心(归一化 7f: (float)err / *count 偏移计算出的最大值)
+    *pos = ((float)err / *count) / 7.0f;
     // 一阶低通滤波
     *pos += GRAY_ALPHA * (pos_old - *pos);
 

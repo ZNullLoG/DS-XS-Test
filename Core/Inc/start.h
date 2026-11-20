@@ -8,8 +8,8 @@ static inline void start(void)
 {
     PID_t pid_motor_left, pid_motor_right; // 电机PID
 
-    PID_Init(&pid_motor_left, 0.65f, 0.0625f, 0.0625f, 0.0025f, 0.125f, 0.5f, -0.3f, 0.3f);
-    PID_Init(&pid_motor_right, 0.65f, 0.0625f, 0.0625f, 0.0025f, 0.125f, 0.5f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_left, 0.03f, 0.005f, 0.05f, 0.0025f, 0.125f, 0.25f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_right, 0.03f, 0.005f, 0.05f, 0.0025f, 0.125f, 0.25f, -0.3f, 0.3f);
 
     // 初始化
     OLED_Init();

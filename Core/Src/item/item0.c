@@ -54,20 +54,21 @@ void item0(void)
                 Gray_toPos(&pos, &count);
                 Motor_PosPIDControl(pos);
             }
-            HAL_Delay(16-1);
+            HAL_Delay(16 - 1);
         }
 
         Motor_PosPIDControl(pos);
     }
 
     // 转向
+    Motor_FixLenControl(MOTOR_GRAY_SPACING); // 前进一个灰度-轮胎距离
     if (P == 0)
     {
-        Motor_TurnControl(-1, 1);
+        Motor_TurnControl(-1, 0);
     }
     else if (P == 1)
     {
-        Motor_TurnControl(1, 1);
+        Motor_TurnControl(1, 0);
     }
 
     // 后退直到离开红线
