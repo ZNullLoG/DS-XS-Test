@@ -26,7 +26,13 @@ void Motor_FixLenControl(float len)
 {
     float left_len = 0;  // 左电机编码器步长总数
     float right_len = 0; // 右电机编码器步长总数
-    int16_t abs;         // 绝对值计算缓冲位
+    int16_t enc;         // 编码器读数缓冲
+
+    if (len <= 0.0f) // 非法目标值，直接停车
+    {
+        Motor_Stop();
+        return;
+    }
 
     // 最小速度缓冲
     Motor_LeftSpeed(MOTOR_MIN + PID(_pid_left, 0, 0));
@@ -37,10 +43,10 @@ void Motor_FixLenControl(float len)
 
     while (left_len < len || right_len < len)
     {
-        abs = Motor_GetLeftEncoder();
-        left_len += (abs > 0 ? abs : -abs) * MOTOR_ENCODER_SIZE * MOTOR_ENCODER_LEN;
-        abs = Motor_GetRightEncoder();
-        right_len += (abs > 0 ? abs : -abs) * MOTOR_ENCODER_SIZE * MOTOR_ENCODER_LEN;
+        enc = Motor_GetLeftEncoder();
+        left_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_SIZE * MOTOR_ENCODER_LEN;
+        enc = Motor_GetRightEncoder();
+        right_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_SIZE * MOTOR_ENCODER_LEN;
 
         // 计算PID输出
         Motor_LeftSpeed(MOTOR_BASE + PID(_pid_left, right_len - left_len, 0));
@@ -55,7 +61,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
     Gray_Pin_t gray_pin;
     float pos = 0;
 
-    uint8_t count; // 赛博垃圾
+    uint8_t count = 0; // 赛博垃圾
 
     if (forward)
     {
@@ -71,8 +77,9 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
         {
             Motor_Turn_left();
 
-            HAL_Delay(5 - 1);
-            while (gray_pin & 0xF0 && !(gray_pin & 0x0F)) // 判断gray_pin高4位是否全为0，即右侧是否检测到黑线
+            HAL_Delay(6 - 1);
+            gray_pin = Gray_Read();
+            while ((gray_pin & 0x07) == 0x07) // 判断gray_pin高4位是否全为0，即右侧是否检测到黑线
             {
                 gray_pin = Gray_Read();
             }
@@ -82,7 +89,8 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
             Motor_Turn_right();
 
             HAL_Delay(5 - 1);
-            while (gray_pin & 0x0F && !(gray_pin & 0xF0)) // 判断gray_pin低4位是否全为0，即左侧是否检测到黑线
+            gray_pin = Gray_Read();
+            while ((gray_pin & 0xE0) == 0xE0) // 判断gray_pin低4位是否全为0，即左侧是否检测到黑线
             {
                 gray_pin = Gray_Read();
             }

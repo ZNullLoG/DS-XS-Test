@@ -14,7 +14,7 @@ void item1(void)
     uint8_t i;                // 用于循环
     uint8_t key = Key_Scan(); // 按键值
     // float usd_left;           // 超声波左测距
-    float usd_right; // 超声波右测距
+    float usd_right = -1.0f; // 超声波右测距
 
     OLED_ShowString(16, 48, "L:0 //////");
     OLED_Refresh();
@@ -60,7 +60,7 @@ void item1(void)
                 Gray_toPos(&pos, &count);
                 Motor_PosPIDControl(pos);
             }
-            HAL_Delay(16-1);
+            HAL_Delay(16 - 1);
         }
 
         Motor_PosPIDControl(pos);
@@ -123,8 +123,8 @@ void item1(void)
         Motor_PosPIDControl(pos);
     }
 
-    // 后退10cm
-    Motor_FixLenControl(10.0f);
+    // 后退一个灰度-轮胎距离
+    Motor_FixLenControl(MOTOR_GRAY_SPACING);
 
     // 停车
     for (i = 0; i < 64; i++)

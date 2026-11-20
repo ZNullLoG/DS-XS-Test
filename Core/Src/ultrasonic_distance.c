@@ -51,15 +51,12 @@ void USD_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
             L_fall = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_2);
             if (distanceL != NULL)
             {
-                *distanceL = (float)(L_fall - L_rise) * USD_SPEED / 20000; // 单位+往返距离
-
-                if (__HAL_TIM_GET_FLAG(htim, TIM_FLAG_UPDATE)) // 溢出修复
-                {
-                    *distanceL = (65536.0f * USD_SPEED / 20000) + *distanceL;
-                }
+                // 16位计数器回绕由无符号减法自动处理
+                *distanceL = (float)(uint16_t)(L_fall - L_rise) * USD_SPEED / 20000.0f;
+                distanceL = NULL; // 本次测量结束，避免后续回波写入已失效的变量
             }
         }
-        if (htim->Channel == HAL_TIM_ACTIVE_CHANNEL_3)
+        else if (htim->Channel == HAL_TIM_ACTIVE_CHANNEL_3)
         {
             R_rise = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_3);
         }
@@ -68,12 +65,8 @@ void USD_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
             R_fall = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_4);
             if (distanceR != NULL)
             {
-                *distanceR = (float)(R_fall - R_rise) * USD_SPEED / 20000; // 单位+往返距离
-
-                if (__HAL_TIM_GET_FLAG(htim, TIM_FLAG_UPDATE)) // 溢出修复
-                {
-                    *distanceR = (65536.0f * USD_SPEED / 20000) + *distanceR;
-                }
+                *distanceR = (float)(uint16_t)(R_fall - R_rise) * USD_SPEED / 20000.0f;
+                distanceR = NULL;
             }
         }
     }

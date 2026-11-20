@@ -1,17 +1,22 @@
 #include "gray_8way.h"
 #include "delay_us.h"
 
+#define GRAY_DEBOUNCE_MAX (uint8_t)8 // 去抖最大重试次数
+
 Gray_Pin_t Gray_Read_Fast(void)
 {
-  Gray_Pin_t val = 0;
-  val |= HAL_GPIO_ReadPin(CL1_GPIO_Port, CL1_Pin);
-  val |= HAL_GPIO_ReadPin(CL2_GPIO_Port, CL2_Pin) << 1;
-  val |= HAL_GPIO_ReadPin(CL3_GPIO_Port, CL3_Pin) << 2;
-  val |= HAL_GPIO_ReadPin(CL4_GPIO_Port, CL4_Pin) << 3;
-  val |= HAL_GPIO_ReadPin(CR1_GPIO_Port, CR1_Pin) << 4;
-  val |= HAL_GPIO_ReadPin(CR2_GPIO_Port, CR2_Pin) << 5;
-  val |= HAL_GPIO_ReadPin(CR3_GPIO_Port, CR3_Pin) << 6;
-  val |= HAL_GPIO_ReadPin(CR4_GPIO_Port, CR4_Pin) << 7;
+  // 8 路探头全部接在同一个端口上，直接读一次 IDR 比逐位调用 HAL_GPIO_ReadPin 更快
+  uint16_t idr = CL1_GPIO_Port->IDR;
+  Gray_Pin_t val;
+
+  val = (idr & CL1_Pin) ? 0x01 : 0x00;
+  val |= (idr & CL2_Pin) ? 0x02 : 0x00;
+  val |= (idr & CL3_Pin) ? 0x04 : 0x00;
+  val |= (idr & CL4_Pin) ? 0x08 : 0x00;
+  val |= (idr & CR1_Pin) ? 0x10 : 0x00;
+  val |= (idr & CR2_Pin) ? 0x20 : 0x00;
+  val |= (idr & CR3_Pin) ? 0x40 : 0x00;
+  val |= (idr & CR4_Pin) ? 0x80 : 0x00;
 
   if (GRAY_REVERSE)
   {
@@ -25,16 +30,18 @@ Gray_Pin_t Gray_Read(void)
 {
   uint8_t val = Gray_Read_Fast();
   uint8_t val_old;
+  uint8_t retry = 0;
 
   DelayUs(60);
   val_old = Gray_Read_Fast();
 
   // 去抖
-  while (val != val_old)
+  while ((val != val_old) && (retry < GRAY_DEBOUNCE_MAX))
   {
     val_old = val;
     DelayUs(30);
     val = Gray_Read_Fast();
+    retry++;
   }
 
   return val;
@@ -56,7 +63,7 @@ Gray_Pin_t Gray_toPos(float *pos, uint8_t *count)
     // 此处为白色背景、黑红线
     if (!(val & (1 << i)))
     {
-      err += (i << 1) - 7;
+      err += (i << 1) - 9;
       (*count)++;
     }
   }
@@ -75,8 +82,8 @@ Gray_Pin_t Gray_toPos(float *pos, uint8_t *count)
   else if (*count != 0)
   {
     err_old = err;
-    // 计算质心(归一化 10f: 1+2+3+4)
-    *pos = ((float)err / *count) / 10.0f;
+    // 计算质心(归一化 16f: 1+3+5+7)
+    *pos = ((float)err / *count) / 16.0f;
     // 一阶低通滤波
     *pos += GRAY_ALPHA * (pos_old - *pos);
 

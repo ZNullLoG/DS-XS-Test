@@ -28,13 +28,17 @@ void start(void)
     Motor_PathFind_Init(&pid_motor_left, &pid_motor_right);
 
     // Test
-    float speedL, speedR, pos;
-    uint8_t count;
+    float speedL = 0.0f, speedR = 0.0f, pos = 0.0f;
+    uint8_t count = 0;
     while (!(Key_Scan() & KEY_WKUP_Scan))
     {
         Gray_toPos(&pos, &count);
-        Motor_LeftSpeed(MOTOR_BASE + PID(&pid_motor_left, pos, 0));
-        Motor_RightSpeed(MOTOR_BASE + PID(&pid_motor_right, -pos, 0));
+
+        speedL = MOTOR_BASE + PID(&pid_motor_left, pos, 0);
+        speedR = MOTOR_BASE + PID(&pid_motor_right, -pos, 0);
+
+        Motor_LeftSpeed(speedL);
+        Motor_RightSpeed(speedR);
         OLED_Clear();
         if (pos < 0)
         {

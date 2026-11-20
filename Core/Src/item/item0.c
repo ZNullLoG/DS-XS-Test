@@ -79,8 +79,8 @@ void item0(void)
         Motor_PosPIDControl(pos);
     }
 
-    // 后退10cm
-    Motor_FixLenControl(10.0f);
+    // 后退一个灰度-轮胎距离
+    Motor_FixLenControl(MOTOR_GRAY_SPACING);
 
     // 停车5s
     LED3_ON();
@@ -89,7 +89,7 @@ void item0(void)
 
     // 回到主道
     Motor_Forward();
-    Motor_FixLenControl(10.0f); // 前进10cm
+    Motor_FixLenControl(MOTOR_GRAY_SPACING); // 前进一个灰度-轮胎距离
     while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);

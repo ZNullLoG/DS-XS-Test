@@ -5,20 +5,20 @@
 
 void item3(void)
 {
-    uint8_t P_start = 0;      // 起始位
-    uint8_t P_end = 0;        // 终止位
-    int8_t P;                 // 车位信息：0：无车位 1：左车位 2：右车位
+    uint8_t P_start = 0;      // 起始车位：1~8，单数左，双数右
+    uint8_t P_end = 0;        // 目标车位：1~8
+    uint8_t rows = 0;         // 需要经过的路口数
+    uint8_t n;                // 剩余路口数
+    int8_t dir;               // 转向方向：单数左，双数右
     float pos;                // 质心偏移量
     uint8_t count;            // 探头计数值
-    uint8_t count_old;        // 探头计数值(旧)
     uint8_t i;                // 用于循环
     uint8_t key = Key_Scan(); // 按键值
 
-    OLED_ShowString(16, 32, "Auto Reset");
-    OLED_ShowString(16, 32, "Ps:0 Pe:0");
+    OLED_ShowString(16, 48, "Ps:0 Pe:0");
     OLED_Refresh();
 
-    // 输入车起始位置，按下 WKUP 键确认
+    // 输入起始车位，按下 WKUP 键确认
     while (!(key & KEY_WKUP_Scan))
     {
         if (key & KEY1_Scan)
@@ -39,6 +39,8 @@ void item3(void)
         }
         key = Key_Scan();
     }
+
+    // 输入目标车位，按下 WKUP 键确认
     while (!(key & KEY_WKUP_Scan))
     {
         if (key & KEY1_Scan)
@@ -60,47 +62,24 @@ void item3(void)
         key = Key_Scan();
     }
 
+    // 车位号换算为路口序号：1/2 为第 1 个路口，3/4 为第 2 个，依此类推
+    if (P_end >= P_start)
+        rows = ((P_end + 1) / 2) - ((P_start + 1) / 2);
+    else
+        rows = ((P_start + 1) / 2) - ((P_end + 1) / 2);
+
+    // 已在目标车位
+    if (P_start == P_end)
+        return;
+
     LED2_ON();
     HAL_Delay(6000 - 1); // 延时启动
     LED2_OFF();
 
-    P = P_end - P_start;
-    P = P > 0 ? P : -P;
-
-    Gray_toPos(&pos, &count);
-
-    if (P <= 1)
-    {
-        Motor_Forward();
-        Motor_FixLenControl(10.0f); // 前进10cm
-        while (count < Gray_MAX)
-        {
-            Gray_toPos(&pos, &count);
-            Motor_PosPIDControl(pos);
-        }
-
-        HAL_Delay(16-1);
-
-        while (count > Gray_MAX)
-        {
-            Gray_toPos(&pos, &count);
-            Motor_PosPIDControl(pos);
-        }
-
-        HAL_Delay(16-1);
-
-        while (count != 0)
-        {
-            Gray_toPos(&pos, &count);
-            Motor_PosPIDControl(pos);
-        }
-
-        Motor_FixLenControl(10.0f); // 前进10cm
-    }
-
-    // 回到主道
+    // 出库并驶上主道
     Motor_Forward();
-    Motor_FixLenControl(10.0f); // 前进10cm
+    Motor_FixLenControl(MOTOR_GRAY_SPACING); // 前进10cm
+    Gray_toPos(&pos, &count);
     while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);
@@ -108,45 +87,40 @@ void item3(void)
     }
 
     // 转向
-    // 目前为右转优先，可修改，但无必要
-    Motor_TurnControl(1, 1);
+    if (P_end >= P_start)
+        dir = (P_start & 0x01) ? 1 : -1;
+    else
+        dir = (P_start & 0x01) ? -1 : 1;
+    Motor_TurnControl(dir, 1);
 
-    while (P == 0)
+    // 主道行驶
+    Motor_Forward();
+    n = rows;
+    while (n > 0)
     {
         Gray_toPos(&pos, &count);
 
         // 分叉口，仅计数一次
-        if (count > Gray_MAX && count == count_old)
+        if (count > Gray_MAX)
         {
-        }
-        else if (count < Gray_MAX - 2)
-        {
-            count_old = count;
+            n--;
+            while (count > Gray_MAX - 2)
+            {
+                Gray_toPos(&pos, &count);
+                Motor_PosPIDControl(pos);
+            }
+            HAL_Delay(16 - 1);
         }
 
         Motor_PosPIDControl(pos);
     }
 
-    // 转向
-    if (P == 1)
-    {
-        Motor_TurnControl(1, 1);
-    }
-    else if (P == 2)
-    {
-        Motor_TurnControl(-1, 1);
-    }
-
-    // 后退直到离开红线
-    Motor_Backward();
-    while (count == 0)
-    {
-        Gray_toPos(&pos, &count);
-        Motor_PosPIDControl(pos);
-    }
-
-    // 后退5cm
-    Motor_FixLenControl(5.0f);
+    // 转向进入目标车位
+    if (P_end >= P_start)
+        dir = (P_end & 0x01) ? 1 : -1;
+    else
+        dir = (P_end & 0x01) ? -1 : 1;
+    Motor_TurnControl(dir, (rows != 0) ? 1 : 0);
 
     // 停车
     for (i = 0; i < 64; i++)

@@ -13,14 +13,14 @@ static uint8_t OLED_GRAM[OLED_PAGES][OLED_WIDTH];     // 显存
 static uint8_t OLED_GRAM_OLD[OLED_PAGES][OLED_WIDTH]; // 显存旧数据
 
 // 向SSD1306发送一次传输，control为控制字节；仅在主循环中调用，使用静态缓冲以节省栈空间
-static void OLED_Transmit(uint8_t control, const uint8_t *data, uint16_t size)
+static HAL_StatusTypeDef OLED_Transmit(uint8_t control, const uint8_t *data, uint16_t size)
 {
     static uint8_t buffer[OLED_WIDTH + 1]; // 显存刷新缓冲
     uint16_t i;
 
     if ((data == NULL) || (size == 0) || (size > OLED_WIDTH))
     {
-        return;
+        return HAL_ERROR;
     }
 
     buffer[0] = control;
@@ -29,65 +29,84 @@ static void OLED_Transmit(uint8_t control, const uint8_t *data, uint16_t size)
         buffer[i + 1] = data[i];
     }
 
-    HAL_I2C_Master_Transmit(&I2C_OLED, OLED_ADDRESS, buffer, size + 1, HAL_MAX_DELAY);
+    return HAL_I2C_Master_Transmit(&I2C_OLED, OLED_ADDRESS, buffer, size + 1, HAL_MAX_DELAY);
 }
 
 // 发送命令
 // 向SSD1306
-static void OLED_CMD(uint8_t cmd)
+static HAL_StatusTypeDef OLED_CMD(uint8_t cmd)
 {
-    OLED_Transmit(OLED_CTRL_CMD, &cmd, 1);
+    return OLED_Transmit(OLED_CTRL_CMD, &cmd, 1);
 }
 
 // 发送数据
 // 向SSD1306，数据前加0x40控制字节
-static void OLED_Data(const uint8_t *data, uint16_t size)
+static HAL_StatusTypeDef OLED_Data(const uint8_t *data, uint16_t size)
 {
-    OLED_Transmit(OLED_CTRL_DATA, data, size);
+    return OLED_Transmit(OLED_CTRL_DATA, data, size);
 }
 
 // 写入单行数据
-static void OLED_WR_Line(uint8_t start, uint8_t line, uint8_t end)
+static HAL_StatusTypeDef OLED_WR_Line(uint8_t start, uint8_t line, uint8_t end)
 {
-    OLED_CMD((uint8_t)(0xB0 + line));         // 设置页地址
-    OLED_CMD((uint8_t)(0x10 | (start >> 4))); // 设置列地址高4位
-    OLED_CMD((uint8_t)(start & 0x0F));        // 设置列地址低4位
+    if ((OLED_CMD((uint8_t)(0xB0 + line)) != HAL_OK) ||    // 设置页地址
+        (OLED_CMD((uint8_t)(0x10 | (start >> 4))) != HAL_OK) || // 设置列地址高4位
+        (OLED_CMD((uint8_t)(start & 0x0F)) != HAL_OK))     // 设置列地址低4位
+    {
+        return HAL_ERROR;
+    }
 
-    OLED_Data(&OLED_GRAM[line][start], (uint16_t)(end - start + 1U));
+    return OLED_Data(&OLED_GRAM[line][start], (uint16_t)(end - start + 1U));
 }
 
 // 更新显存到OLED
 void OLED_Refresh(void)
 {
     uint8_t line, start, end, i;
+    uint8_t failed;
 
     for (line = 0; line < OLED_PAGES; line++)
     {
         start = 0xFF;
         end = 0;
+        failed = 0;
 
         for (i = 0; i < OLED_WIDTH; i++)
         {
-            if (OLED_GRAM[line][i] != OLED_GRAM_OLD[line][i])
+            if (OLED_GRAM[line][i] == OLED_GRAM_OLD[line][i])
+                continue;
+
+            if (start == 0xFF) // 新段开始
             {
-                if (start == 0xFF) // 新段开始
+                start = end = i;
+            }
+            else if ((uint8_t)(i - end) <= OLED_SEGMENT_GAP) // 段合并
+            {
+                end = i;
+            }
+            else
+            {
+                if (OLED_WR_Line(start, line, end) != HAL_OK)
                 {
-                    start = end = i;
+                    failed = 1;
+                    break;
                 }
-                else if ((uint8_t)(i - end) <= OLED_SEGMENT_GAP) // 段合并
-                {
-                    end = i;
-                }
-                else
-                {
-                    OLED_WR_Line(start, line, end);
-                    start = end = i;
-                }
-                OLED_GRAM_OLD[line][i] = OLED_GRAM[line][i];
+                start = end = i;
+            }
+            OLED_GRAM_OLD[line][i] = OLED_GRAM[line][i];
+        }
+
+        if ((!failed) && (start != 0xFF) && (OLED_WR_Line(start, line, end) != HAL_OK))
+            failed = 1;
+
+        // 传输失败，标记整行需要重新刷新，避免显示永久失步
+        if (failed)
+        {
+            for (i = 0; i < OLED_WIDTH; i++)
+            {
+                OLED_GRAM_OLD[line][i] = (uint8_t)~OLED_GRAM[line][i];
             }
         }
-        if (start != 0xFF)
-            OLED_WR_Line(start, line, end);
     }
 }
 
@@ -136,30 +155,37 @@ void OLED_ClearPoint(uint8_t x, uint8_t y)
 // y:0~64
 void OLED_DrawLine(uint8_t x1, uint8_t y1, uint8_t x2, uint8_t y2)
 {
-    uint8_t i, k, k1, k2;
+    int16_t x = x1, y = y1;
+    int16_t dx = (int16_t)x2 - (int16_t)x1;
+    int16_t dy = (int16_t)y2 - (int16_t)y1;
+    int16_t sx = (dx < 0) ? -1 : 1;
+    int16_t sy = (dy < 0) ? -1 : 1;
+    int16_t err, e2;
 
-    if (x1 == x2) // 画竖线
+    if (dx < 0)
+        dx = -dx;
+    if (dy < 0)
+        dy = -dy;
+
+    // Bresenham：任意方向、无符号减法不会下溢
+    err = dx - dy;
+    while (1)
     {
-        for (i = 0; i <= (y2 - y1); i++)
+        OLED_DrawPoint((uint8_t)x, (uint8_t)y);
+
+        if ((x == x2) && (y == y2))
+            break;
+
+        e2 = err * 2;
+        if (e2 > -dy)
         {
-            OLED_DrawPoint(x1, y1 + i);
+            err -= dy;
+            x += sx;
         }
-    }
-    else if (y1 == y2) // 画横线
-    {
-        for (i = 0; i <= (x2 - x1); i++)
+        if (e2 < dx)
         {
-            OLED_DrawPoint(x1 + i, y1);
-        }
-    }
-    else // 画斜线
-    {
-        k1 = y2 - y1;
-        k2 = x2 - x1;
-        k = k1 * 10 / k2;
-        for (i = 0; i <= (x2 - x1); i++)
-        {
-            OLED_DrawPoint(x1 + i, y1 + i * k / 10);
+            err += dx;
+            y += sy;
         }
     }
 }
@@ -172,6 +198,12 @@ void OLED_ShowChar(uint8_t x, uint8_t y, uint8_t chr)
 {
     uint8_t i, m, temp, size2, chr1;
     uint8_t y0 = y;
+
+    if ((chr < ' ') || (chr > '~')) // 仅支持ASCII可见字符，防止越界读取字库
+    {
+        return;
+    }
+
     size2 = (16 / 8 + ((16 % 8) ? 1 : 0)) * (16 / 2); // 得到字体一个字符对应点阵集所占的字节数
     chr1 = chr - ' ';                                 // 计算偏移后的值
     for (i = 0; i < size2; i++)
