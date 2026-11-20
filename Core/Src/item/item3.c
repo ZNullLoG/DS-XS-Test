@@ -39,6 +39,8 @@ void item3(void)
         key = Key_Scan();
     }
 
+    key = 0;
+
     // 输入目标车位，按下 WKUP 键确认
     while (!(key & KEY_WKUP_Scan))
     {
@@ -67,8 +69,8 @@ void item3(void)
     else
         L = ((P_start + 1) / 2) - ((P_end + 1) / 2);
 
-    // 已在目标车位
-    if (P_start == P_end)
+    // 未选择车位，或已在目标车位
+    if (P_start == 0 || P_end == 0 || P_start == P_end)
         return;
 
     LED2_ON();

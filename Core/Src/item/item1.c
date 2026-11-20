@@ -117,6 +117,7 @@ void item1(void)
 
     // 后退直到离开红线
     Motor_Backward();
+    Gray_toPos(&pos, &count);
     while (count != 0)
     {
         Gray_toPos(&pos, &count);
