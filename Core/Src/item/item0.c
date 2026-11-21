@@ -79,7 +79,7 @@ void item0(void)
     {
         Gray_toPos(&pos, &count);
         Motor_PosPIDControl(pos);
-        if (count = 0)
+        if (count == 0)
         {
             i++;
         }
