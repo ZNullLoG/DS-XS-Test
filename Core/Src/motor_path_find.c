@@ -59,7 +59,6 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
 {
     Gray_Pin_t gray_pin;
     float pos = 0;
-    float speed;
 
     uint8_t count = 0; // 赛博垃圾
 
@@ -110,9 +109,8 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
         while (pos > 0.125f)
         {
             // 此处不使用PID，如有需要，可进行优化
-            speed = MOTOR_TURN * pos + MOTOR_MIN * (1.0f - pos);
-            Motor_LeftSpeed(speed);
-            Motor_RightSpeed(speed);
+            Motor_LeftSpeed(MOTOR_TURN_L * pos + MOTOR_MIN * (1.0f - pos));
+            Motor_RightSpeed(MOTOR_TURN_R * pos + MOTOR_MIN * (1.0f - pos));
 
             Gray_toPos(&pos, &count);
             pos = pos > 0 ? pos : -pos;
@@ -140,16 +138,16 @@ void Motor_Turn_left(void)
 {
     Motor_Left_Backward();
     Motor_Right_Forward();
-    Motor_LeftSpeed(MOTOR_TURN);
-    Motor_RightSpeed(MOTOR_TURN);
+    Motor_LeftSpeed(MOTOR_TURN_L);
+    Motor_RightSpeed(MOTOR_TURN_R);
 }
 
 void Motor_Turn_right(void)
 {
     Motor_Left_Forward();
     Motor_Right_Backward();
-    Motor_LeftSpeed(MOTOR_TURN);
-    Motor_RightSpeed(MOTOR_TURN);
+    Motor_LeftSpeed(MOTOR_TURN_L);
+    Motor_RightSpeed(MOTOR_TURN_R);
 }
 
 void Motor_Stop(void)

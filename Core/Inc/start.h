@@ -58,7 +58,8 @@ static inline void start(void)
         }
         else
         {
-            speedL = speedR = MOTOR_TURN;
+            speedL = MOTOR_TURN_L;
+            speedR = MOTOR_TURN_R;
         }
 
         Motor_LeftSpeed(speedL);
