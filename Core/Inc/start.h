@@ -9,8 +9,8 @@ static inline void start(void)
     uint8_t key, mode;
     PID_t pid_motor_left, pid_motor_right; // 电机PID
 
-    PID_Init(&pid_motor_left, 0.035f, 0.005f, 0.05f, 0.0025f, 0.125f, 0.25f, -0.3f, 0.3f);
-    PID_Init(&pid_motor_right, 0.035f, 0.005f, 0.05f, 0.0025f, 0.125f, 0.25f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_left, 0.025f, 0.005f, 0.05f, 0.0025f, 0.125f, 0.25f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_right, 0.025f, 0.005f, 0.05f, 0.0025f, 0.125f, 0.25f, -0.3f, 0.3f);
 
     // 初始化
     OLED_Init();
@@ -71,22 +71,8 @@ static inline void start(void)
         else
             OLED_ShowChar(16, 0, ' ');
         OLED_ShowNum(24, 0, pos * 1000, 3);
-        if (speedL < 0)
-        {
-            speedL = -speedL;
-            OLED_ShowChar(16, 16, '-');
-        }
-        else
-            OLED_ShowChar(16, 16, ' ');
-        OLED_ShowNum(24, 16, speedL * 1000, 3);
-        if (speedR < 0)
-        {
-            speedR = -speedR;
-            OLED_ShowChar(16, 32, '-');
-        }
-        else
-            OLED_ShowChar(16, 32, ' ');
-        OLED_ShowNum(24, 32, speedR * 1000, 3);
+        OLED_ShowNum(24, 16, speedL * 1000, 4);
+        OLED_ShowNum(24, 32, speedR * 1000, 4);
         OLED_Refresh();
         HAL_Delay(10 - 1);
     }

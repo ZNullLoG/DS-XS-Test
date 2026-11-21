@@ -29,12 +29,12 @@ float Motor_Init(void)
     // 对齐转速
     Motor_Left_Forward();
     Motor_Right_Forward();
-    Motor_LeftSpeed(0.75f);
-    Motor_RightSpeed(0.75f);
+    Motor_LeftSpeed(0.65f);
+    Motor_RightSpeed(0.65f);
     HAL_Delay(100 - 1);
     __HAL_TIM_SET_COUNTER(&Encoder_ML, 32768);
     __HAL_TIM_SET_COUNTER(&Encoder_MR, 32768);
-    HAL_Delay(1200 - 1);
+    HAL_Delay(2000 - 1);
     speed_ratio = (float)Motor_GetLeftEncoder() / Motor_GetRightEncoder();
 
     // 停止电机
