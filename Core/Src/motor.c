@@ -67,7 +67,7 @@ void Motor_RightSpeed(float speed)
     if (speed < MOTOR_MIN)
         s = 0;
     else
-        s = speed * MOTOR_RATIO * MOTOR_PWM_MAX;
+        s = speed * speed_ratio * MOTOR_PWM_MAX;
 
     if (s > MOTOR_PWM_MAX)
         s = MOTOR_PWM_MAX;
