@@ -6,11 +6,11 @@
 
 static inline void start(void)
 {
-    uint8_t key;
+    uint8_t key, mode;
     PID_t pid_motor_left, pid_motor_right; // 电机PID
 
-    PID_Init(&pid_motor_left, 0.03f, 0.005f, 0.05f, 0.0025f, 0.125f, 0.25f, -0.3f, 0.3f);
-    PID_Init(&pid_motor_right, 0.03f, 0.005f, 0.05f, 0.0025f, 0.125f, 0.25f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_left, 0.035f, 0.005f, 0.05f, 0.0025f, 0.125f, 0.25f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_right, 0.035f, 0.005f, 0.05f, 0.0025f, 0.125f, 0.25f, -0.3f, 0.3f);
 
     // 初始化
     OLED_Init();
@@ -24,8 +24,11 @@ static inline void start(void)
         OLED_ShowString(16, 48, "the motor!");
         OLED_Refresh();
     }
+    OLED_Clear();
+    OLED_Refresh();
+
     HAL_Delay(2000);
-    Motor_Init();
+    OLED_ShowNum(16, 48, Motor_Init() * 1000, 4);
     Motor_PathFind_Init(&pid_motor_left, &pid_motor_right);
 
     // Test
@@ -37,21 +40,29 @@ static inline void start(void)
         if (key == KEY0_Scan)
         {
             Motor_Backward();
+            mode = 0;
         }
         else if (key == KEY1_Scan)
         {
             Motor_Turn_left();
+            mode = 1;
         }
 
         key = Key_Scan();
         Gray_toPos(&pos, &count);
 
-        speedL = MOTOR_BASE + PID(&pid_motor_left, pos, 0);
-        speedR = MOTOR_BASE + PID(&pid_motor_right, -pos, 0);
+        if (mode == 0)
+        {
+            speedL = MOTOR_BASE + PID(&pid_motor_left, pos, 0);
+            speedR = MOTOR_BASE + PID(&pid_motor_right, -pos, 0);
+        }
+        else
+        {
+            speedL = speedR = MOTOR_TURN;
+        }
 
         Motor_LeftSpeed(speedL);
         Motor_RightSpeed(speedR);
-        OLED_Clear();
         if (pos < 0)
         {
             pos = -pos;

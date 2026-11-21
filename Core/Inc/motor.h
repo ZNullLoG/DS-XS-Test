@@ -7,7 +7,7 @@ extern TIM_HandleTypeDef htim2;
 extern TIM_HandleTypeDef htim4;
 extern TIM_HandleTypeDef htim9;
 
-#define MOTOR_PWM_MAX (uint16_t)1680 - 1               // 电机最大速度(PWM)
+#define MOTOR_PWM_MAX (uint16_t)(1680 - 1)             // 电机最大速度(PWM)
 #define MOTOR_MIN (float)0.2                           // 电机最小停转速度
 #define MOTOR_ENCODER_SIZE (float)(6.2831853f / 52.0f) // 电机编码器步长
 #define MOTOR_ENCODER_VAL (uint8_t)(52)                // 电机编码器圈周期
@@ -35,7 +35,8 @@ extern TIM_HandleTypeDef htim9;
     HAL_GPIO_TogglePin(MR_Out2_GPIO_Port, MR_Out2_Pin)
 
 // 电机初始化
-void Motor_Init(void);
+// return 左电机:右电机矫正配速比
+float Motor_Init(void);
 
 // 设置左电机速度
 // speed 速度 0.0-1.0
