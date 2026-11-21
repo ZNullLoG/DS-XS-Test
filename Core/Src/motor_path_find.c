@@ -76,27 +76,32 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
     while (dir != 0)
     {
         // 转到下一路径分支
-        if (dir < 0)
+        while (dir != 0)
         {
-            Motor_Turn_left();
-
-            HAL_Delay(6 - 1);
-            gray_pin = Gray_Read();
-            while (gray_pin & 0x07) // 判断gray_pin高4位是否全为0，即右侧是否检测到黑线
+            if (dir < 0)
             {
-                gray_pin = Gray_Read();
-            }
-        }
-        else if (dir > 0)
-        {
-            Motor_Turn_right();
+                Motor_Turn_left();
 
-            HAL_Delay(5 - 1);
-            gray_pin = Gray_Read();
-            while (gray_pin & 0xE0) // 判断gray_pin低4位是否全为0，即左侧是否检测到黑线
-            {
+                HAL_Delay(6 - 1);
                 gray_pin = Gray_Read();
+                while (gray_pin & 0x07) // 判断gray_pin高4位是否全为0，即右侧是否检测到黑线
+                {
+                    gray_pin = Gray_Read();
+                }
             }
+            else if (dir > 0)
+            {
+                Motor_Turn_right();
+
+                HAL_Delay(5 - 1);
+                gray_pin = Gray_Read();
+                while (gray_pin & 0xE0) // 判断gray_pin低4位是否全为0，即左侧是否检测到黑线
+                {
+                    gray_pin = Gray_Read();
+                }
+            }
+
+            dir = dir > 0 ? dir - 1 : dir + 1;
         }
 
         // 对齐路径
@@ -112,8 +117,6 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
             Gray_toPos(&pos, &count);
             pos = pos > 0 ? pos : -pos;
         }
-
-        dir = dir > 0 ? dir - 1 : dir + 1;
     }
 
     Motor_Stop();
