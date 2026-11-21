@@ -29,8 +29,6 @@ static inline void start(void)
     }
     OLED_Clear();
 
-    HAL_Delay(2000);
-
     // Test
     float speedL = 0.0f, speedR = 0.0f, pos = 0.0f;
     uint8_t count = 0;
