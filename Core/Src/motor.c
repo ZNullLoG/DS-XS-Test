@@ -1,6 +1,8 @@
 #include "motor.h"
 
-void Motor_Init(void)
+static float speed_ratio = 1.0f; // 电机配速比例: 右电机:左电机
+
+float Motor_Init(void)
 {
     // 启动PWM
     HAL_TIM_PWM_Start(&PWM_Motor, TIM_CHANNEL_1);
@@ -23,6 +25,23 @@ void Motor_Init(void)
     // 启动定时器
     HAL_TIM_Base_Start(&Encoder_ML);
     HAL_TIM_Base_Start(&Encoder_MR);
+
+    // 对齐转速
+    Motor_Left_Forward();
+    Motor_Right_Forward();
+    Motor_LeftSpeed(0.5f);
+    Motor_RightSpeed(0.5f);
+    HAL_Delay(100 - 1);
+    __HAL_TIM_SET_COUNTER(&Encoder_ML, 32768);
+    __HAL_TIM_SET_COUNTER(&Encoder_MR, 32768);
+    HAL_Delay(2000 - 1);
+    speed_ratio = (float)Motor_GetLeftEncoder() / Motor_GetRightEncoder();
+
+    // 停止电机
+    Motor_LeftSpeed(0.0f);
+    Motor_RightSpeed(0.0f);
+
+    return speed_ratio;
 }
 
 void Motor_LeftSpeed(float speed)
@@ -48,7 +67,7 @@ void Motor_RightSpeed(float speed)
     if (speed < MOTOR_MIN)
         s = 0;
     else
-        s = speed * MOTOR_PWM_MAX;
+        s = speed * MOTOR_RATIO * MOTOR_PWM_MAX;
 
     if (s > MOTOR_PWM_MAX)
         s = MOTOR_PWM_MAX;

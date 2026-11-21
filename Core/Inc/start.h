@@ -16,8 +16,6 @@ static inline void start(void)
     // 初始化
     OLED_Init();
     USD_Init();
-    Motor_Init();
-    Motor_PathFind_Init(&pid_motor_left, &pid_motor_right);
 
     // 等待初始化电机
     while (!(Key_Scan() & KEY_WKUP_Scan))
@@ -28,6 +26,11 @@ static inline void start(void)
         OLED_Refresh();
     }
     OLED_Clear();
+    OLED_Refresh();
+
+    HAL_Delay(2000);
+    OLED_ShowNum(16, 48, Motor_Init() * 1000, 4);
+    Motor_PathFind_Init(&pid_motor_left, &pid_motor_right);
 
     // Test
     float speedL = 0.0f, speedR = 0.0f, pos = 0.0f;
