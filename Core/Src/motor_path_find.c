@@ -93,7 +93,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
             {
                 Motor_Turn_right();
 
-                HAL_Delay(5 - 1);
+                HAL_Delay(6 - 1);
                 gray_pin = Gray_Read();
                 while (gray_pin & 0xE0) // 判断gray_pin低4位是否全为0，即左侧是否检测到黑线
                 {
@@ -107,7 +107,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
         // 对齐路径
         Gray_toPos(&pos, &count);
         pos = pos > 0 ? pos : -pos;
-        while (pos > 0.0625f)
+        while (pos > 0.125f)
         {
             // 此处不使用PID，如有需要，可进行优化
             speed = MOTOR_TURN * pos + MOTOR_MIN * (1.0f - pos);

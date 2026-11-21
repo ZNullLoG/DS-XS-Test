@@ -9,6 +9,7 @@ void item0(void)
     float pos;                // 质心偏移量
     uint8_t count;            // 探头计数值
     uint8_t key = Key_Scan(); // 按键值
+    uint8_t i;                // 用于循环
 
     OLED_ShowString(16, 48, "P:0 //////");
     OLED_Refresh();
@@ -61,26 +62,34 @@ void item0(void)
     }
 
     // 转向
-    Motor_FixLenControl(MOTOR_GRAY_SPACING); // 前进一个灰度-轮胎距离
     if (P == 0)
     {
-        Motor_TurnControl(-1, 0);
+        Motor_TurnControl(1, 1);
     }
     else if (P == 1)
     {
-        Motor_TurnControl(1, 0);
+        Motor_TurnControl(-1, 1);
     }
 
-    // 后退直到离开红线
+    // 前进直到离开红线
+    i = 0;
     Motor_Backward();
     Gray_toPos(&pos, &count);
-    while (count != 0)
+    while (count != 0 && i > 32)
     {
         Gray_toPos(&pos, &count);
         Motor_PosPIDControl(pos);
+        if (count = 0)
+        {
+            i++;
+        }
+        else
+        {
+            i = 0;
+        }
     }
 
-    // 后退一个灰度-轮胎距离
+    // 前进一个灰度-轮胎距离
     Motor_FixLenControl(MOTOR_GRAY_SPACING);
 
     // 停车5s
@@ -89,8 +98,9 @@ void item0(void)
     LED3_OFF();
 
     // 回到主道
-    Motor_Forward();
-    Motor_FixLenControl(MOTOR_GRAY_SPACING); // 前进一个灰度-轮胎距离
+    Motor_Backward();
+    Motor_FixLenControl(MOTOR_GRAY_SPACING); // 后退一个灰度-轮胎距离
+    // 后退到分叉口
     while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);
@@ -100,11 +110,11 @@ void item0(void)
     // 转向
     if (P == 0)
     {
-        Motor_TurnControl(1, 1);
+        Motor_TurnControl(-1, 1);
     }
     else if (P == 1)
     {
-        Motor_TurnControl(-1, 1);
+        Motor_TurnControl(1, 1);
     }
 
     // 主道行驶
