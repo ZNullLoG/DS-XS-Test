@@ -25,13 +25,17 @@ void Motor_FixLenControl(float len)
 {
     float left_len = 0;  // 左电机编码器步长总数
     float right_len = 0; // 右电机编码器步长总数
+    float len_abs;       // len绝对值
     int16_t enc;         // 编码器读数缓冲
 
-    if (len <= 0.0f) // 非法目标值，直接停车
+    if (len <= 0.0f)
     {
-        Motor_Stop();
-        return;
+        len_abs = -len;
+        Motor_Left_Toggle();
+        Motor_Right_Toggle();
     }
+    else
+        len_abs = len;
 
     // 最小速度缓冲
     Motor_LeftSpeed(MOTOR_MIN + PID(_pid_left, 0.0f, 0.0f));
@@ -40,19 +44,31 @@ void Motor_FixLenControl(float len)
     Motor_GetLeftEncoder();  // 清零
     Motor_GetRightEncoder(); // 清零
 
-    while (left_len < len || right_len < len)
+    while (left_len < len_abs && right_len < len_abs)
     {
         enc = Motor_GetLeftEncoder();
-        left_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_SIZE * MOTOR_ENCODER_LEN;
+        left_len += (float)(enc > 0 ? enc : -enc) * MOTOR_ENCODER_SIZE * MOTOR_ENCODER_LEN;
         enc = Motor_GetRightEncoder();
-        right_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_SIZE * MOTOR_ENCODER_LEN;
+        right_len += (float)(enc > 0 ? enc : -enc) * MOTOR_ENCODER_SIZE * MOTOR_ENCODER_LEN;
 
         // 计算PID输出
-        Motor_LeftSpeed(MOTOR_BASE + PID(_pid_left, right_len - left_len, 0.0f));
-        Motor_RightSpeed(MOTOR_BASE + PID(_pid_right, left_len - right_len, 0.0f));
+        if (left_len < len_abs)
+            Motor_LeftSpeed(MOTOR_BASE + PID(_pid_left, left_len - right_len, 0.0f));
+        else
+            Motor_LeftSpeed(0.0f);
+
+        if (left_len < len_abs)
+            Motor_RightSpeed(MOTOR_BASE + PID(_pid_right, right_len - left_len, 0.0f));
+        else
+            Motor_RightSpeed(0.0f);
     }
 
     Motor_Stop();
+    if (len < 0)
+    {
+        Motor_Left_Toggle();
+        Motor_Right_Toggle();
+    }
 }
 
 void Motor_TurnControl(int8_t dir, int8_t forward)
@@ -62,6 +78,9 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
 
     uint8_t count = 0; // 赛博垃圾
 
+    Motor_LeftSpeed(0.0f);
+    Motor_RightSpeed(0.0f);
+
     if (forward)
     {
         Motor_FixLenControl(MOTOR_GRAY_SPACING);
@@ -69,44 +88,38 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
 
     gray_pin = Gray_Read();
 
-    Motor_LeftSpeed(0.0f);
-    Motor_RightSpeed(0.0f);
-
+    // 转到下一路径分支
     while (dir != 0)
     {
-        // 转到下一路径分支
-        while (dir != 0)
+        if (dir < 0)
         {
-            if (dir < 0)
+            Motor_Turn_left();
+
+            HAL_Delay(12 - 1);
+            gray_pin = Gray_Read();
+            while ((gray_pin & 0xE0) > 0 || !(gray_pin & 0x07 > 0)) // 判断左右侧是否检测到黑线
             {
-                Motor_Turn_left();
-
-                HAL_Delay(6 - 1);
-                gray_pin = Gray_Read();
-                while (gray_pin & 0x07) // 判断gray_pin高4位是否全为0，即右侧是否检测到黑线
-                {
-                    gray_pin = Gray_Read();
-                }
+                gray_pin = Gray_Read_Fast();
             }
-            else if (dir > 0)
-            {
-                Motor_Turn_right();
-
-                HAL_Delay(6 - 1);
-                gray_pin = Gray_Read();
-                while (gray_pin & 0xE0) // 判断gray_pin低4位是否全为0，即左侧是否检测到黑线
-                {
-                    gray_pin = Gray_Read();
-                }
-            }
-
-            dir = dir > 0 ? dir - 1 : dir + 1;
         }
+        else if (dir > 0)
+        {
+            Motor_Turn_right();
+
+            HAL_Delay(12 - 1);
+            gray_pin = Gray_Read();
+            while ((gray_pin & 0x07) > 0 || !(gray_pin & 0xE0 > 0)) // 判断左右侧是否检测到黑线
+            {
+                gray_pin = Gray_Read_Fast();
+            }
+        }
+
+        dir = dir > 0 ? dir - 1 : dir + 1;
 
         // 对齐路径
         Gray_toPos(&pos, &count);
         pos = pos > 0 ? pos : -pos;
-        while (pos > 0.125f)
+        while (pos > 0.25f)
         {
             /*
             // 此处不使用PID，如有需要，可进行优化
