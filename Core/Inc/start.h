@@ -1,3 +1,5 @@
+#define FIX_GRAY
+
 #include "main.h"
 #include "menu.h"
 #include "PID.h"
@@ -10,8 +12,8 @@ static inline void start(void)
     uint8_t mode = 0;
     PID_t pid_motor_left, pid_motor_right; // 电机PID
 
-    PID_Init(&pid_motor_left, 0.03f, 0.0f, 0.05f, 0.0025f, 0.0f, 0.25f, -0.3f, 0.3f);
-    PID_Init(&pid_motor_right, 0.03f, 0.0f, 0.05f, 0.0025f, 0.0f, 0.25f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_left, 0.10f, 0.0f, 0.15f, 0.0025f, 0.0f, 0.25f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_right, 0.10f, 0.0f, 0.15f, 0.0025f, 0.0f, 0.25f, -0.3f, 0.3f);
 
     // 初始化
     OLED_Init();
@@ -72,6 +74,12 @@ static inline void start(void)
         }
         else
             OLED_ShowChar(16, 0, ' ');
+
+        HAL_Delay(10 - 1);
+
+        OLED_ShowNum(64, 16, Motor_GetLeftEncoder(), 3);
+        OLED_ShowNum(64, 32, Motor_GetRightEncoder(), 3);
+
         OLED_ShowNum(24, 0, pos * 1000, 3);
         OLED_ShowNum(16, 16, speedL * 1000, 4);
         OLED_ShowNum(16, 32, speedR * 1000, 4);

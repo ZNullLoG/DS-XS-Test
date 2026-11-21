@@ -18,6 +18,10 @@ Gray_Pin_t Gray_Read_Fast(void)
   val |= (idr & CR3_Pin) ? 0x40 : 0x00;
   val |= (idr & CR4_Pin) ? 0x80 : 0x00;
 
+#ifdef FIX_GRAY
+  val |= 0x80;
+#endif
+
   if (GRAY_REVERSE)
   {
     val = ~val;

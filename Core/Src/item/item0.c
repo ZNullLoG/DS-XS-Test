@@ -55,7 +55,7 @@ void item0(void)
                 Gray_toPos(&pos, &count);
                 Motor_PosPIDControl(pos);
             }
-            HAL_Delay(16 - 1);
+            HAL_Delay(160 - 1);
         }
 
         Motor_PosPIDControl(pos);
@@ -75,10 +75,11 @@ void item0(void)
     i = 0;
     Motor_Backward();
     Gray_toPos(&pos, &count);
-    while (count != 0 && i > 32)
+    while (count != 0 && i < 32)
     {
         Gray_toPos(&pos, &count);
         Motor_PosPIDControl(pos);
+
         if (count == 0)
         {
             i++;
@@ -101,7 +102,7 @@ void item0(void)
     Motor_Backward();
     Motor_FixLenControl(MOTOR_GRAY_SPACING); // 后退一个灰度-轮胎距离
     // 后退到分叉口
-    while (count < Gray_MAX)
+    while (count < 2)
     {
         Gray_toPos(&pos, &count);
         Motor_PosPIDControl(pos);

@@ -108,11 +108,18 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
         pos = pos > 0 ? pos : -pos;
         while (pos > 0.125f)
         {
+            /*
             // 此处不使用PID，如有需要，可进行优化
-            Motor_LeftSpeed(MOTOR_TURN_L * pos + MOTOR_MIN * (1.0f - pos));
-            Motor_RightSpeed(MOTOR_TURN_R * pos + MOTOR_MIN * (1.0f - pos));
-
+            Motor_LeftSpeed((MOTOR_TURN_L - MOTOR_MIN) * pos * pos + MOTOR_MIN);
+            Motor_RightSpeed((MOTOR_TURN_R - MOTOR_MIN) * pos * pos + MOTOR_MIN);
+            */
             Gray_toPos(&pos, &count);
+
+            if (pos > 0)
+                Motor_Turn_right();
+            else if (pos < 0)
+                Motor_Turn_left();
+
             pos = pos > 0 ? pos : -pos;
         }
     }
@@ -136,18 +143,18 @@ void Motor_Backward(void)
 
 void Motor_Turn_left(void)
 {
-    Motor_Left_Backward();
     Motor_Right_Forward();
-    Motor_LeftSpeed(MOTOR_TURN_L);
+
+    Motor_LeftSpeed(0.0f);
     Motor_RightSpeed(MOTOR_TURN_R);
 }
 
 void Motor_Turn_right(void)
 {
     Motor_Left_Forward();
-    Motor_Right_Backward();
+
+    Motor_RightSpeed(0.0f);
     Motor_LeftSpeed(MOTOR_TURN_L);
-    Motor_RightSpeed(MOTOR_TURN_R);
 }
 
 void Motor_Stop(void)

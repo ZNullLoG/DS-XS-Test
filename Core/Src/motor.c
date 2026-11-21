@@ -18,10 +18,6 @@ float Motor_Init(void)
     // __HAL_TIM_ENABLE_IT(&Encoder_ML, TIM_IT_UPDATE);
     // __HAL_TIM_ENABLE_IT(&Encoder_MR, TIM_IT_UPDATE);
 
-    // 定时器计数器复位
-    __HAL_TIM_SET_COUNTER(&Encoder_ML, 0);
-    __HAL_TIM_SET_COUNTER(&Encoder_MR, 0);
-
     // 启动定时器
     HAL_TIM_Base_Start(&Encoder_ML);
     HAL_TIM_Base_Start(&Encoder_MR);
@@ -29,12 +25,16 @@ float Motor_Init(void)
     // 对齐转速
     Motor_Left_Forward();
     Motor_Right_Forward();
-    Motor_LeftSpeed(0.5f);
-    Motor_RightSpeed(0.5f);
-    HAL_Delay(100 - 1);
+    Motor_LeftSpeed(0.55f);
+    Motor_RightSpeed(0.55f);
+    HAL_Delay(300 - 1);
+
+    // 定时器计数器复位
     __HAL_TIM_SET_COUNTER(&Encoder_ML, 32768);
     __HAL_TIM_SET_COUNTER(&Encoder_MR, 32768);
-    HAL_Delay(2000 - 1);
+
+    // 对齐转速
+    HAL_Delay(3000 - 1);
     speed_ratio = (float)Motor_GetLeftEncoder() / Motor_GetRightEncoder();
 
     // 停止电机
