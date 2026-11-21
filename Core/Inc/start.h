@@ -71,8 +71,8 @@ static inline void start(void)
         else
             OLED_ShowChar(16, 0, ' ');
         OLED_ShowNum(24, 0, pos * 1000, 3);
-        OLED_ShowNum(24, 16, speedL * 1000, 4);
-        OLED_ShowNum(24, 32, speedR * 1000, 4);
+        OLED_ShowNum(16, 16, speedL * 1000, 4);
+        OLED_ShowNum(16, 32, speedR * 1000, 4);
         OLED_Refresh();
         HAL_Delay(10 - 1);
     }
