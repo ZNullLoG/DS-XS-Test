@@ -10,12 +10,14 @@ static inline void start(void)
     uint8_t mode = 0;
     PID_t pid_motor_left, pid_motor_right; // 电机PID
 
-    PID_Init(&pid_motor_left, 0.03f, 0.005f, 0.05f, 0.0025f, 0.125f, 0.25f, -0.3f, 0.3f);
-    PID_Init(&pid_motor_right, 0.03f, 0.005f, 0.05f, 0.0025f, 0.125f, 0.25f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_left, 0.03f, 0.02f, 0.05f, 0.0025f, 0.8f, 0.25f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_right, 0.03f, 0.02f, 0.05f, 0.0025f, 0.8f, 0.25f, -0.3f, 0.3f);
 
     // 初始化
     OLED_Init();
     USD_Init();
+    Motor_Init();
+    Motor_PathFind_Init(&pid_motor_left, &pid_motor_right);
 
     // 等待初始化电机
     while (!(Key_Scan() & KEY_WKUP_Scan))
@@ -26,11 +28,8 @@ static inline void start(void)
         OLED_Refresh();
     }
     OLED_Clear();
-    OLED_Refresh();
 
     HAL_Delay(2000);
-    OLED_ShowNum(16, 48, Motor_Init() * 1000, 4);
-    Motor_PathFind_Init(&pid_motor_left, &pid_motor_right);
 
     // Test
     float speedL = 0.0f, speedR = 0.0f, pos = 0.0f;

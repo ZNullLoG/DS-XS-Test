@@ -36,7 +36,7 @@ extern TIM_HandleTypeDef htim9;
 
 // 电机初始化
 // return 左电机:右电机矫正配速比
-float Motor_Init(void);
+void Motor_Init(void);
 
 // 设置左电机速度
 // speed 速度 0.0-1.0
