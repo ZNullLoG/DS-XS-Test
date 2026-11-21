@@ -39,7 +39,7 @@ static inline void start(void)
     {
         if (key == KEY0_Scan)
         {
-            Motor_Backward();
+            Motor_Forward();
             mode = 0;
         }
         else if (key == KEY1_Scan)
