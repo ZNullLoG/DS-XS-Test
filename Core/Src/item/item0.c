@@ -7,7 +7,7 @@ void item0(void)
 {
     uint8_t P = 0;            // 位置参数，范围 0~8, 单数右，双数左
     float pos;                // 质心偏移量
-    uint8_t count;            // 探头计数值
+    uint8_t count = 0;        // 探头计数值
     uint8_t key = Key_Scan(); // 按键值
     uint8_t i;                // 用于循环
 
@@ -77,7 +77,7 @@ void item0(void)
     // 前进直到离开红线
     i = 0;
     Motor_Forward();
-    Gray_toPos(&pos, &count);
+    count = Gray_Read_Fast();
     while (count != 0 && i < 32)
     {
         Gray_toPos(&pos, &count);
@@ -106,6 +106,7 @@ void item0(void)
     Motor_Backward();
     Motor_FixLenControl(CAR_SPACING); // 后退一个车长
     // 后退到分叉口
+    count = Gray_Read_Fast();
     while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);
@@ -126,6 +127,7 @@ void item0(void)
 
     // 主道行驶
     Motor_Forward();
+    count = Gray_Read_Fast();
     while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);
