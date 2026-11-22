@@ -62,6 +62,7 @@ void item0(void)
             Gray_toPos(&pos, &count);
             Motor_PosPIDControl(pos);
         }
+        HAL_Delay(30 - 1);
     };
 
     // 转向
