@@ -28,7 +28,7 @@ void Motor_FixLenControl(float len)
     float len_abs;       // len绝对值
     int16_t enc;         // 编码器读数缓冲
 
-    if (len <= 0.0f)
+    if (len < 0.0f)
     {
         len_abs = -len;
         Motor_Left_Toggle();
@@ -37,14 +37,16 @@ void Motor_FixLenControl(float len)
     else
         len_abs = len;
 
+    Motor_GetLeftEncoder(); // 清零
+    PID(_pid_left, 0.0f, 0.0f);
+    Motor_GetRightEncoder(); // 清零
+    PID(_pid_right, 0.0f, 0.0f);
+
     // 最小速度缓冲
     Motor_LeftSpeed(MOTOR_MIN + PID(_pid_left, 0.0f, 0.0f));
     Motor_RightSpeed(MOTOR_MIN + PID(_pid_right, 0.0f, 0.0f));
 
-    Motor_GetLeftEncoder();  // 清零
-    Motor_GetRightEncoder(); // 清零
-
-    while (left_len < len_abs && right_len < len_abs)
+    while (left_len < len_abs || right_len < len_abs)
     {
         enc = Motor_GetLeftEncoder();
         left_len += (float)(enc > 0 ? enc : -enc) * MOTOR_ENCODER_SIZE * MOTOR_ENCODER_LEN;
@@ -53,18 +55,18 @@ void Motor_FixLenControl(float len)
 
         // 计算PID输出
         if (left_len < len_abs)
-            Motor_LeftSpeed(MOTOR_BASE + PID(_pid_left, left_len - right_len, 0.0f));
+            Motor_LeftSpeed(MOTOR_BASE + PID(_pid_left, right_len - left_len, 0.0f));
         else
             Motor_LeftSpeed(0.0f);
 
         if (right_len < len_abs)
-            Motor_RightSpeed(MOTOR_BASE + PID(_pid_right, right_len - left_len, 0.0f));
+            Motor_RightSpeed(MOTOR_BASE + PID(_pid_right, left_len - right_len, 0.0f));
         else
             Motor_RightSpeed(0.0f);
     }
 
     Motor_Stop();
-    if (len < 0)
+    if (len < 0.0f)
     {
         Motor_Left_Toggle();
         Motor_Right_Toggle();

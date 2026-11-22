@@ -5,7 +5,7 @@
 
 void item0(void)
 {
-    uint8_t P = 0;            // 位置参数，范围 0~8, 单数左，双数右
+    uint8_t P = 0;            // 位置参数，范围 0~8, 单数右，双数左
     float pos;                // 质心偏移量
     uint8_t count;            // 探头计数值
     uint8_t key = Key_Scan(); // 按键值
@@ -20,16 +20,16 @@ void item0(void)
         if (key & KEY1_Scan)
         {
             P++;
-            if (P > 8)
-                P = 1;
+            if (P > 7)
+                P = 0;
             OLED_ShowNum(32, 48, P, 1);
             OLED_Refresh();
         }
         if (key & KEY0_Scan)
         {
             P--;
-            if (P > 8)
-                P = 8;
+            if (P > 7)
+                P = 7;
             OLED_ShowNum(32, 48, P, 1);
             OLED_Refresh();
         }
@@ -42,31 +42,36 @@ void item0(void)
 
     // 主道行驶
     Motor_Forward();
-    while (P > 1)
+    while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);
         Motor_PosPIDControl(pos);
+    }
+    while (P > 1)
+    {
+        while (count < Gray_MAX)
+        {
+            Gray_toPos(&pos, &count);
+            Motor_PosPIDControl(pos);
+        }
 
         // 分叉口，仅计数一次
-        if (count > Gray_MAX)
+        P -= 2;
+        while (count > Gray_MAX - 2)
         {
-            P -= 2;
-            while (count > Gray_MAX - 2)
-            {
-                Gray_toPos(&pos, &count);
-                Motor_PosPIDControl(pos);
-            }
+            Gray_toPos(&pos, &count);
+            Motor_PosPIDControl(pos);
         }
-    }
+    };
 
     // 转向
     if (P == 0)
     {
-        Motor_TurnControl(1, 1);
+        Motor_TurnControl(-1, 1);
     }
     else if (P == 1)
     {
-        Motor_TurnControl(-1, 1);
+        Motor_TurnControl(1, 1);
     }
 
     // 前进直到离开红线
@@ -108,14 +113,15 @@ void item0(void)
     }
 
     // 转向
+    Motor_Forward();
     Motor_FixLenControl(CAR_SPACING); // 前进一个车长
     if (P == 0)
     {
-        Motor_TurnControl(1, 0);
+        Motor_TurnControl(-1, 0);
     }
     else if (P == 1)
     {
-        Motor_TurnControl(-1, 0);
+        Motor_TurnControl(1, 0);
     }
 
     // 主道行驶
