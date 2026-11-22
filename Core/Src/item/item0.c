@@ -71,7 +71,7 @@ void item0(void)
 
     // 前进直到离开红线
     i = 0;
-    Motor_Backward();
+    Motor_Forward();
     Gray_toPos(&pos, &count);
     while (count != 0 && i < 32)
     {
@@ -81,6 +81,7 @@ void item0(void)
         if (count == 0)
         {
             i++;
+            HAL_Delay(0);
         }
         else
         {
@@ -89,7 +90,7 @@ void item0(void)
     }
 
     // 前进一个灰度-轮胎距离
-    Motor_FixLenControl(MOTOR_GRAY_SPACING);
+    Motor_FixLenControl(CAR_SPACING);
 
     // 停车5s
     LED3_ON();
@@ -98,7 +99,7 @@ void item0(void)
 
     // 回到主道
     Motor_Backward();
-    Motor_FixLenControl(MOTOR_GRAY_SPACING); // 后退一个灰度-轮胎距离
+    Motor_FixLenControl(CAR_SPACING); // 后退一个灰度-轮胎距离
     // 后退到分叉口
     while (count < 2)
     {

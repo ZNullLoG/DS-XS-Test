@@ -57,7 +57,7 @@ void Motor_FixLenControl(float len)
         else
             Motor_LeftSpeed(0.0f);
 
-        if (left_len < len_abs)
+        if (right_len < len_abs)
             Motor_RightSpeed(MOTOR_BASE + PID(_pid_right, right_len - left_len, 0.0f));
         else
             Motor_RightSpeed(0.0f);
@@ -97,7 +97,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
 
             HAL_Delay(12 - 1);
             gray_pin = Gray_Read();
-            while ((gray_pin & 0xE0) > 0 || !(gray_pin & 0x07 > 0)) // 判断左右侧是否检测到黑线
+            while ((gray_pin & 0xE0) > 0 || !((gray_pin & 0x07) > 0)) // 判断左右侧是否检测到黑线
             {
                 gray_pin = Gray_Read_Fast();
             }
@@ -108,7 +108,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
 
             HAL_Delay(12 - 1);
             gray_pin = Gray_Read();
-            while ((gray_pin & 0x07) > 0 || !(gray_pin & 0xE0 > 0)) // 判断左右侧是否检测到黑线
+            while ((gray_pin & 0x07) > 0 || !((gray_pin & 0xE0) > 0)) // 判断左右侧是否检测到黑线
             {
                 gray_pin = Gray_Read_Fast();
             }
@@ -119,7 +119,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
         // 对齐路径
         Gray_toPos(&pos, &count);
         pos = pos > 0 ? pos : -pos;
-        while (pos > 0.25f)
+        while (pos > 0.125f)
         {
             /*
             // 此处不使用PID，如有需要，可进行优化

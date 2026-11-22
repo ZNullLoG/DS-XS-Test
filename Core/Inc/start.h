@@ -1,5 +1,3 @@
-#define FIX_GRAY
-
 #include "main.h"
 #include "menu.h"
 #include "PID.h"
