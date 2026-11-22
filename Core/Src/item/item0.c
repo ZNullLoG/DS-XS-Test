@@ -89,7 +89,7 @@ void item0(void)
         }
     }
 
-    // 前进一个灰度-轮胎距离
+    // 前进一个车长
     Motor_FixLenControl(CAR_SPACING);
 
     // 停车5s
@@ -99,22 +99,23 @@ void item0(void)
 
     // 回到主道
     Motor_Backward();
-    Motor_FixLenControl(CAR_SPACING); // 后退一个灰度-轮胎距离
+    Motor_FixLenControl(CAR_SPACING); // 后退一个车长
     // 后退到分叉口
-    while (count < 2)
+    while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);
         Motor_PosPIDControl(pos);
     }
 
     // 转向
+    Motor_FixLenControl(CAR_SPACING); // 前进一个车长
     if (P == 0)
     {
-        Motor_TurnControl(-1, 1);
+        Motor_TurnControl(1, 0);
     }
     else if (P == 1)
     {
-        Motor_TurnControl(1, 1);
+        Motor_TurnControl(-1, 0);
     }
 
     // 主道行驶

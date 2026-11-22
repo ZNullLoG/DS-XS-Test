@@ -95,9 +95,14 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
         {
             Motor_Turn_left();
 
-            HAL_Delay(12 - 1);
-            gray_pin = Gray_Read();
-            while ((gray_pin & 0xE0) > 0 || !((gray_pin & 0x07) > 0)) // 判断左右侧是否检测到黑线
+            gray_pin = Gray_Read_Fast();
+            while ((gray_pin & 0x03) > 0 || !((gray_pin & 0xC0) > 0)) // 判断左右侧是否检测到黑线(反测保障)，防止路口有偏差
+            {
+                gray_pin = Gray_Read_Fast();
+            }
+
+            gray_pin = Gray_Read_Fast();
+            while ((gray_pin & 0xC0) > 0 || !((gray_pin & 0x03) > 0)) // 判断左右侧是否检测到黑线
             {
                 gray_pin = Gray_Read_Fast();
             }
@@ -106,9 +111,14 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
         {
             Motor_Turn_right();
 
-            HAL_Delay(12 - 1);
-            gray_pin = Gray_Read();
-            while ((gray_pin & 0x07) > 0 || !((gray_pin & 0xE0) > 0)) // 判断左右侧是否检测到黑线
+            gray_pin = Gray_Read_Fast();
+            while ((gray_pin & 0xC0) > 0 || !((gray_pin & 0x03) > 0)) // 判断左右侧是否检测到黑线(反测保障)，防止路口有偏差
+            {
+                gray_pin = Gray_Read_Fast();
+            }
+
+            gray_pin = Gray_Read_Fast();
+            while ((gray_pin & 0x03) > 0 || !((gray_pin & 0xC0) > 0)) // 判断左右侧是否检测到黑线
             {
                 gray_pin = Gray_Read_Fast();
             }
@@ -121,19 +131,23 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
         pos = pos > 0 ? pos : -pos;
         while (pos > 0.125f)
         {
-            /*
-            // 此处不使用PID，如有需要，可进行优化
-            Motor_LeftSpeed((MOTOR_TURN_L - MOTOR_MIN) * pos * pos + MOTOR_MIN);
-            Motor_RightSpeed((MOTOR_TURN_R - MOTOR_MIN) * pos * pos + MOTOR_MIN);
-            */
-            Gray_toPos(&pos, &count);
+            while (pos > 0.125f)
+            {
+                /*
+                // 此处不使用PID，如有需要，可进行优化
+                Motor_LeftSpeed((MOTOR_TURN_L - MOTOR_MIN) * pos * pos + MOTOR_MIN);
+                Motor_RightSpeed((MOTOR_TURN_R - MOTOR_MIN) * pos * pos + MOTOR_MIN);
+                */
+                Gray_toPos(&pos, &count);
 
-            if (pos > 0)
-                Motor_Turn_right();
-            else if (pos < 0)
-                Motor_Turn_left();
+                if (pos > 0)
+                    Motor_Turn_right();
+                else if (pos < 0)
+                    Motor_Turn_left();
 
-            pos = pos > 0 ? pos : -pos;
+                pos = pos > 0 ? pos : -pos;
+            }
+            HAL_Delay(10 - 1);
         }
     }
 
@@ -159,7 +173,7 @@ void Motor_Turn_left(void)
     Motor_Left_Backward();
     Motor_Right_Forward();
 
-    Motor_LeftSpeed(MOTOR_TURN_L / 2); // 注意调整（摩擦系数）
+    Motor_LeftSpeed((MOTOR_TURN_L + MOTOR_MIN) / 2); // 注意调整（摩擦系数）
     Motor_RightSpeed(MOTOR_TURN_R);
 }
 
@@ -168,7 +182,7 @@ void Motor_Turn_right(void)
     Motor_Left_Forward();
     Motor_Right_Backward();
 
-    Motor_RightSpeed(MOTOR_TURN_R / 2); // 注意调整（摩擦系数）
+    Motor_RightSpeed((MOTOR_TURN_R + MOTOR_MIN) / 2); // 注意调整（摩擦系数）
     Motor_LeftSpeed(MOTOR_TURN_L);
 }
 

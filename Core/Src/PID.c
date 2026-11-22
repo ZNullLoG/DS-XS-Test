@@ -1,11 +1,12 @@
 #include "PID.h"
 
-void PID_Init(PID_t *pid, float kp, float ki, float kd, float min_err, float i_max, float d_alpha, float min_out, float max_out)
+void PID_Init(PID_t *pid, float kp, float ki, float kd, float min_err, float max_err, float i_max, float d_alpha, float min_out, float max_out)
 {
   pid->kp = kp;
   pid->ki = ki;
   pid->kd = kd;
   pid->min_err = min_err;
+  pid->max_err = max_err;
   pid->i_max = i_max;
   pid->d_alpha = d_alpha;
   pid->min_out = min_out;
@@ -24,6 +25,8 @@ float PID(PID_t *pid, float val, float val_target)
   // 最小误差处理
   if ((err > 0.0f ? err : -err) < pid->min_err)
     err = 0.0f;
+  else if ((err > 0.0f ? err : -err) - (pid->err_old) > pid->max_err)
+    err = pid->err_old;
 
   // 比例项
   p_out = pid->kp * err;
