@@ -31,26 +31,20 @@ float PID(PID_t *pid, float val, float val_target)
   // 比例项
   p_out = pid->kp * err;
 
-  if (pid->ki == 0.0f)
-  {
-    // 积分项
-    pid->i_sum += err;
-    // 积分项饱和
-    if (pid->i_sum > pid->i_max)
-      pid->i_sum = pid->i_max;
-    else if (pid->i_sum < -pid->i_max)
-      pid->i_sum = -pid->i_max;
+  // 积分项
+  pid->i_sum += err;
+  // 积分项饱和
+  if (pid->i_sum > pid->i_max)
+    pid->i_sum = pid->i_max;
+  else if (pid->i_sum < -pid->i_max)
+    pid->i_sum = -pid->i_max;
 
-    i_out = pid->ki * pid->i_sum;
-  }
+  i_out = pid->ki * pid->i_sum;
 
-  if (pid->kp == 0.0f)
-  {
-    // 微分项
-    d_out = pid->kd * (err - pid->err_old);
-    d_out = (1 - pid->d_alpha) * d_out + pid->d_alpha * pid->d_old;
-    pid->d_old = d_out;
-  }
+  // 微分项
+  d_out = pid->kd * (err - pid->err_old);
+  d_out = (1 - pid->d_alpha) * d_out + pid->d_alpha * pid->d_old;
+  pid->d_old = d_out;
 
   // 输出计算
   out = p_out + i_out + d_out;

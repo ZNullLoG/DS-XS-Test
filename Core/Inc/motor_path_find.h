@@ -6,7 +6,7 @@
 #include "gray_8way.h"
 #include "PID.h"
 
-#define MOTOR_BASE (float)0.45                      // 电机基础速度
+#define MOTOR_BASE (float)0.55                      // 电机基础速度
 #define MOTOR_TURN_L (float)0.75                    // 左电机转弯速度
 #define MOTOR_TURN_R (float)0.5                     // 右电机转弯速度
 #define MOTOR_GRAY_SPACING (float)(15.0 - 6.5 - 16) // 电机与灰度传感器距离-轮胎间距-偏移(cm)

@@ -20,16 +20,16 @@ void item0(void)
         if (key & KEY1_Scan)
         {
             P++;
-            if (P > 7)
-                P = 0;
+            if (P > 8)
+                P = 1;
             OLED_ShowNum(32, 48, P, 1);
             OLED_Refresh();
         }
         if (key & KEY0_Scan)
         {
             P--;
-            if (P > 7)
-                P = 7;
+            if (P > 8)
+                P = 8;
             OLED_ShowNum(32, 48, P, 1);
             OLED_Refresh();
         }
@@ -47,7 +47,7 @@ void item0(void)
         Gray_toPos(&pos, &count);
         Motor_PosPIDControl(pos);
     }
-    while (P > 1)
+    while (P > 2)
     {
         while (count < Gray_MAX)
         {
@@ -65,19 +65,19 @@ void item0(void)
     };
 
     // 转向
-    if (P == 0)
+    if (P == 2)
     {
-        Motor_TurnControl(-1, 1);
+        Motor_TurnControl(1, 1);
     }
     else if (P == 1)
     {
-        Motor_TurnControl(1, 1);
+        Motor_TurnControl(-1, 1);
     }
 
     // 前进直到离开红线
     i = 0;
     Motor_Forward();
-    count = Gray_Read_Fast();
+    Gray_toPos(&pos, &count);
     while (count != 0 && i < 32)
     {
         Gray_toPos(&pos, &count);
@@ -106,7 +106,6 @@ void item0(void)
     Motor_Backward();
     Motor_FixLenControl(CAR_SPACING); // 后退一个车长
     // 后退到分叉口
-    count = Gray_Read_Fast();
     while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);
@@ -116,18 +115,17 @@ void item0(void)
     // 转向
     Motor_Forward();
     Motor_FixLenControl(CAR_SPACING); // 前进一个车长
-    if (P == 0)
+    if (P == 2)
     {
-        Motor_TurnControl(-1, 0);
+        Motor_TurnControl(1, 0);
     }
     else if (P == 1)
     {
-        Motor_TurnControl(1, 0);
+        Motor_TurnControl(-1, 0);
     }
 
     // 主道行驶
     Motor_Forward();
-    count = Gray_Read_Fast();
     while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);
