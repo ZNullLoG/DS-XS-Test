@@ -6,11 +6,11 @@
 #include "gray_8way.h"
 #include "PID.h"
 
-#define MOTOR_BASE (float)0.55                     // 电机基础速度
-#define MOTOR_TURN_L (float)0.8                    // 左电机转弯速度
-#define MOTOR_TURN_R (float)0.4                    // 右电机转弯速度
+#define MOTOR_BASE (float)0.55                      // 电机基础速度
+#define MOTOR_TURN_L (float)0.8                     // 左电机转弯速度
+#define MOTOR_TURN_R (float)0.4                     // 右电机转弯速度
 #define MOTOR_GRAY_SPACING (float)(15.0 - 6.5 - 16) // 电机与灰度传感器距离(cm)
-#define MOTOR_ENCODER_LEN (float)2.25              // 编码器对应的轮胎半径(cm)
+#define MOTOR_ENCODER_LEN (float)2.25               // 编码器对应的轮胎半径(cm)
 
 // 电机寻路初始化
 void Motor_PathFind_Init(PID_t *pid_left, PID_t *pid_right);
@@ -18,6 +18,7 @@ void Motor_PathFind_Init(PID_t *pid_left, PID_t *pid_right);
 // 电机Pos-PID自动控制
 // pos > 0：黑线偏右，向右修正
 // pos < 0：黑线偏左，向左修正
+// 支持Motor_Backward(void)的后退自动反转
 void Motor_PosPIDControl(float pos);
 
 // 电机定长控制模式
