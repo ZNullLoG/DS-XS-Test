@@ -10,7 +10,7 @@ extern TIM_HandleTypeDef htim9;
 #define MOTOR_PWM_MAX (uint16_t)(1680 - 1)             // 电机最大速度(PWM)
 #define MOTOR_MIN (float)0.2                           // 电机最小停转速度
 #define MOTOR_ENCODER_SIZE (float)(6.2831853f / 52.0f) // 电机编码器步长
-#define MOTOR_ENCODER_VAL (uint8_t)(52)                // 电机编码器圈周期
+#define MOTOR_ENCODER_VAL (uint8_t)(52.0f * 20.0f)     // 电机编码器圈周期:计数器频率*电机减速比
 
 // 左电机正反转切换
 #define Motor_Left_Forward()                                         \

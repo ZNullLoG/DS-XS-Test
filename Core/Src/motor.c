@@ -4,6 +4,9 @@ static float speed_ratio = 1.0f; // 电机配速比例: 右电机:左电机
 
 float Motor_Init(void)
 {
+    int32_t left_count;
+    int32_t right_count;
+
     // 启动PWM
     HAL_TIM_PWM_Start(&PWM_Motor, TIM_CHANNEL_1);
     HAL_TIM_PWM_Start(&PWM_Motor, TIM_CHANNEL_2);
@@ -35,11 +38,25 @@ float Motor_Init(void)
 
     // 对齐转速
     HAL_Delay(3000 - 1);
-    speed_ratio = (float)Motor_GetLeftEncoder() / Motor_GetRightEncoder();
+    left_count = Motor_GetLeftEncoder();
+    right_count = Motor_GetRightEncoder();
 
     // 停止电机
     Motor_LeftSpeed(0.0f);
     Motor_RightSpeed(0.0f);
+
+    if (left_count == 0 || right_count == 0)
+    {
+        Error_Handler();
+        return 0.0f;
+    }
+
+    if (left_count < 0)
+        left_count = -left_count;
+    if (right_count < 0)
+        right_count = -right_count;
+
+    speed_ratio = (float)left_count / (float)right_count;
 
     return speed_ratio;
 }

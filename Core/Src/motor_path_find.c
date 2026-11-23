@@ -146,8 +146,6 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
                     Motor_Turn_right();
                 else if (pos < 0)
                     Motor_Turn_left();
-
-                pos = pos > 0 ? pos : -pos;
             }
             HAL_Delay(10 - 1);
         }
