@@ -115,24 +115,35 @@ void item0(void)
     }
 
     // 转向
-    Motor_Forward();
-    Motor_FixLenControl(CAR_SPACING); // 前进一个车长
+    Motor_FixLenControl(MOTOR_GRAY_SPACING); // 回退一个偏移
     if (P == 2)
     {
-        Motor_TurnControl(1, 0);
+        Motor_TurnControl(-1, 0);
     }
     else if (P == 1)
     {
-        Motor_TurnControl(-1, 0);
+        Motor_TurnControl(1, 0);
     }
 
     // 主道行驶
     Motor_Forward();
     Gray_toPos(&pos, &count);
-    while (count < Gray_MAX)
+    i = 0;
+    while (i < 24)
     {
-        Gray_toPos(&pos, &count);
-        Motor_PosPIDControl(pos);
+        while (count < Gray_MAX)
+        {
+            Gray_toPos(&pos, &count);
+            Motor_PosPIDControl(pos);
+        }
+
+        if (count == 0)
+        {
+            i++;
+            HAL_Delay(0);
+        }
+        else
+            i--;
     }
 
     // 停车

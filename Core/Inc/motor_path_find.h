@@ -7,7 +7,7 @@
 #include "PID.h"
 
 #define MOTOR_BASE (float)0.55                      // 电机基础速度
-#define MOTOR_TURN_L (float)0.7                     // 左电机转弯速度
+#define MOTOR_TURN_L (float)0.65                    // 左电机转弯速度
 #define MOTOR_TURN_R (float)0.5                     // 右电机转弯速度
 #define MOTOR_GRAY_SPACING (float)(15.0 - 6.5 - 16) // 电机与灰度传感器距离-轮胎间距-偏移(cm)
 #define CAR_SPACING (float)30                       // 车体长度(cm)

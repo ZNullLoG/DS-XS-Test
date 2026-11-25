@@ -88,8 +88,7 @@ void item3(void)
     }
 
     // 转向
-    Motor_Forward();
-    Motor_FixLenControl(CAR_SPACING); // 前进一个车长
+    Motor_FixLenControl(MOTOR_GRAY_SPACING); // 回退一个偏移
     if (P_end >= P_start)
         dir = (P_start & 0x01) ? 1 : -1;
     else
