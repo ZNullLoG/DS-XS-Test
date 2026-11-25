@@ -110,12 +110,6 @@ void item3(void)
         i = L + 1;
         while (i > 1)
         {
-            while (count < Gray_MAX)
-            {
-                Gray_toPos(&pos, &count);
-                Motor_PosPIDControl(pos);
-            }
-
             // 分叉口，仅计数一次
             i--;
             while (count > Gray_MAX - 2)
@@ -123,7 +117,14 @@ void item3(void)
                 Gray_toPos(&pos, &count);
                 Motor_PosPIDControl(pos);
             }
-            HAL_Delay(30 - 1);
+
+            HAL_Delay(200 - 1);
+
+            while (count < Gray_MAX)
+            {
+                Gray_toPos(&pos, &count);
+                Motor_PosPIDControl(pos);
+            }
         }
     }
 

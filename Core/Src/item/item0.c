@@ -49,12 +49,6 @@ void item0(void)
     }
     while (P > 2)
     {
-        while (count < Gray_MAX)
-        {
-            Gray_toPos(&pos, &count);
-            Motor_PosPIDControl(pos);
-        }
-
         // 分叉口，仅计数一次
         P -= 2;
         while (count > Gray_MAX - 2)
@@ -62,7 +56,14 @@ void item0(void)
             Gray_toPos(&pos, &count);
             Motor_PosPIDControl(pos);
         }
-        HAL_Delay(30 - 1);
+
+        HAL_Delay(200 - 1);
+
+        while (count < Gray_MAX)
+        {
+            Gray_toPos(&pos, &count);
+            Motor_PosPIDControl(pos);
+        }
     };
 
     // 转向

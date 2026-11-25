@@ -87,18 +87,20 @@ void item2(void)
 
         if (P == 0)
         {
+            while (count > Gray_MAX - 2)
+            {
+                Gray_toPos(&pos, &count);
+                Motor_PosPIDControl(pos);
+            }
+
+            HAL_Delay(200 - 1);
+
             // 未找到车位，通过分叉口，停在下一行
             while (count < Gray_MAX)
             {
                 Gray_toPos(&pos, &count);
                 Motor_PosPIDControl(pos);
             }
-            while (count > Gray_MAX - 2)
-            {
-                Gray_toPos(&pos, &count);
-                Motor_PosPIDControl(pos);
-            }
-            HAL_Delay(30 - 1);
         }
     }
 

@@ -54,12 +54,6 @@ void item1(void)
     }
     while (L > 1)
     {
-        while (count < Gray_MAX)
-        {
-            Gray_toPos(&pos, &count);
-            Motor_PosPIDControl(pos);
-        }
-
         // 分叉口，仅计数一次
         L--;
         while (count > Gray_MAX - 2)
@@ -67,7 +61,14 @@ void item1(void)
             Gray_toPos(&pos, &count);
             Motor_PosPIDControl(pos);
         }
-        HAL_Delay(30 - 1);
+
+        HAL_Delay(200 - 1);
+
+        while (count < Gray_MAX)
+        {
+            Gray_toPos(&pos, &count);
+            Motor_PosPIDControl(pos);
+        }
     }
 
     // 超声波检查
