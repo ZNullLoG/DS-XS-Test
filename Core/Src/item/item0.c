@@ -115,6 +115,7 @@ void item0(void)
     }
 
     // 转向
+    Motor_Backward();
     Motor_FixLenControl(MOTOR_GRAY_SPACING); // 回退一个偏移
     if (P == 2)
     {

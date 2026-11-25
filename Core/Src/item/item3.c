@@ -88,6 +88,7 @@ void item3(void)
     }
 
     // 转向
+    Motor_Backward();
     Motor_FixLenControl(MOTOR_GRAY_SPACING); // 回退一个偏移
     if (P_end >= P_start)
         dir = (P_start & 0x01) ? 1 : -1;
