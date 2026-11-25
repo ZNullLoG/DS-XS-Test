@@ -5,7 +5,7 @@
 
 void item0(void)
 {
-    uint8_t P = 0;            // 位置参数，范围 0~8, 单数右，双数左
+    uint8_t P = 0;            // 位置参数，范围 0~8, 单数左，双数右
     float pos;                // 质心偏移量
     uint8_t count = 0;        // 探头计数值
     uint8_t key = Key_Scan(); // 按键值
@@ -79,7 +79,7 @@ void item0(void)
     i = 0;
     Motor_Forward();
     Gray_toPos(&pos, &count);
-    while (count != 0 && i < 32)
+    while (i < 32)
     {
         Gray_toPos(&pos, &count);
         Motor_PosPIDControl(pos);
@@ -127,6 +127,7 @@ void item0(void)
 
     // 主道行驶
     Motor_Forward();
+    Gray_toPos(&pos, &count);
     while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);

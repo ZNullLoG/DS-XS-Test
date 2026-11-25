@@ -10,7 +10,7 @@ void item1(void)
     uint8_t L = 0;            // 位置参数，范围 0~3
     uint8_t P;                // 车位信息：0：无车位 1：左车位 2：右车位
     float pos;                // 质心偏移量
-    uint8_t count;            // 探头计数值
+    uint8_t count = 0;        // 探头计数值
     uint8_t i;                // 用于循环
     uint8_t key = Key_Scan(); // 按键值
     // float usd_left;           // 超声波左测距
@@ -47,23 +47,27 @@ void item1(void)
 
     // 主道行驶
     Motor_Forward();
-    while (L > 0)
+    while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);
-
-        // 分叉口，仅计数一次
-        if (count > Gray_MAX)
+        Motor_PosPIDControl(pos);
+    }
+    while (L > 1)
+    {
+        while (count < Gray_MAX)
         {
-            L--;
-            while (count > Gray_MAX - 2)
-            {
-                Gray_toPos(&pos, &count);
-                Motor_PosPIDControl(pos);
-            }
-            HAL_Delay(16 - 1);
+            Gray_toPos(&pos, &count);
+            Motor_PosPIDControl(pos);
         }
 
-        Motor_PosPIDControl(pos);
+        // 分叉口，仅计数一次
+        L--;
+        while (count > Gray_MAX - 2)
+        {
+            Gray_toPos(&pos, &count);
+            Motor_PosPIDControl(pos);
+        }
+        HAL_Delay(30 - 1);
     }
 
     // 超声波检查
@@ -106,26 +110,37 @@ void item1(void)
         P = 1;
 
     // 转向
-    if (P == 1)
+    if (P == 2)
     {
         Motor_TurnControl(1, 1);
     }
-    else if (P == 2)
+    else if (P == 1)
     {
         Motor_TurnControl(-1, 1);
     }
 
-    // 后退直到离开红线
-    Motor_Backward();
+    // 前进直到离开红线
+    i = 0;
+    Motor_Forward();
     Gray_toPos(&pos, &count);
-    while (count != 0)
+    while (i < 32)
     {
         Gray_toPos(&pos, &count);
         Motor_PosPIDControl(pos);
+
+        if (count == 0)
+        {
+            i++;
+            HAL_Delay(0);
+        }
+        else
+        {
+            i = 0;
+        }
     }
 
-    // 后退一个灰度-轮胎距离
-    Motor_FixLenControl(MOTOR_GRAY_SPACING);
+    // 前进一个车长
+    Motor_FixLenControl(CAR_SPACING);
 
     // 停车
     for (i = 0; i < 64; i++)

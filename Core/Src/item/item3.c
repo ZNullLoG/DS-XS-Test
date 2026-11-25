@@ -10,7 +10,7 @@ void item3(void)
     uint8_t L = 0;            // 需要经过的行数
     int8_t dir;               // 转向方向：单数左，双数右
     float pos;                // 质心偏移量
-    uint8_t count;            // 探头计数值
+    uint8_t count = 0;        // 探头计数值
     uint8_t i;                // 用于循环
     uint8_t key = Key_Scan(); // 按键值
 
@@ -78,9 +78,9 @@ void item3(void)
     LED2_OFF();
 
     // 出库并驶上主道
-    Motor_Forward();
-    Motor_FixLenControl(MOTOR_GRAY_SPACING); // 前进10cm
-    Gray_toPos(&pos, &count);
+    Motor_Backward();
+    Motor_FixLenControl(CAR_SPACING); // 后退一个车长
+    // 后退到分叉口
     while (count < Gray_MAX)
     {
         Gray_toPos(&pos, &count);
@@ -88,40 +88,74 @@ void item3(void)
     }
 
     // 转向
+    Motor_Forward();
+    Motor_FixLenControl(CAR_SPACING); // 前进一个车长
     if (P_end >= P_start)
         dir = (P_start & 0x01) ? 1 : -1;
     else
         dir = (P_start & 0x01) ? -1 : 1;
-    Motor_TurnControl(dir, 1);
+    Motor_TurnControl(dir, 0);
+    Gray_toPos(&pos, &count);
 
     // 主道行驶
     Motor_Forward();
-    i = L;
-    while (i > 0)
+    if (L > 0)
     {
-        Gray_toPos(&pos, &count);
-
-        // 分叉口，仅计数一次
-        if (count > Gray_MAX)
+        while (count < Gray_MAX)
         {
+            Gray_toPos(&pos, &count);
+            Motor_PosPIDControl(pos);
+        }
+
+        i = L + 1;
+        while (i > 1)
+        {
+            while (count < Gray_MAX)
+            {
+                Gray_toPos(&pos, &count);
+                Motor_PosPIDControl(pos);
+            }
+
+            // 分叉口，仅计数一次
             i--;
             while (count > Gray_MAX - 2)
             {
                 Gray_toPos(&pos, &count);
                 Motor_PosPIDControl(pos);
             }
-            HAL_Delay(16 - 1);
+            HAL_Delay(30 - 1);
         }
-
-        Motor_PosPIDControl(pos);
     }
 
     // 转向进入目标车位
     if (P_end >= P_start)
-        dir = (P_end & 0x01) ? 1 : -1;
-    else
         dir = (P_end & 0x01) ? -1 : 1;
+    else
+        dir = (P_end & 0x01) ? 1 : -1;
     Motor_TurnControl(dir, (L != 0) ? 1 : 0);
+
+    // 前进直到离开红线
+    i = 0;
+    Motor_Forward();
+    Gray_toPos(&pos, &count);
+    while (i < 32)
+    {
+        Gray_toPos(&pos, &count);
+        Motor_PosPIDControl(pos);
+
+        if (count == 0)
+        {
+            i++;
+            HAL_Delay(0);
+        }
+        else
+        {
+            i = 0;
+        }
+    }
+
+    // 前进一个车长
+    Motor_FixLenControl(CAR_SPACING);
 
     // 停车
     for (i = 0; i < 64; i++)
