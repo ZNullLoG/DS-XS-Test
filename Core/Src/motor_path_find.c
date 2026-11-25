@@ -173,7 +173,7 @@ void Motor_Turn_left(void)
     Motor_Left_Backward();
     Motor_Right_Forward();
 
-    Motor_LeftSpeed((MOTOR_TURN_L + MOTOR_MIN) / 2); // 注意调整（摩擦系数）
+    Motor_LeftSpeed((MOTOR_TURN_L + MOTOR_MIN) * MOTOR_TURN_F_L); // 注意调整（摩擦系数）
     Motor_RightSpeed(MOTOR_TURN_R);
 }
 
@@ -182,7 +182,7 @@ void Motor_Turn_right(void)
     Motor_Left_Forward();
     Motor_Right_Backward();
 
-    Motor_RightSpeed((MOTOR_TURN_R + MOTOR_MIN) / 2); // 注意调整（摩擦系数）
+    Motor_RightSpeed((MOTOR_TURN_R + MOTOR_MIN) * MOTOR_TURN_F_R); // 注意调整（摩擦系数）
     Motor_LeftSpeed(MOTOR_TURN_L);
 }
 
