@@ -1,0 +1,81 @@
+{
+    // Keil MDK 命令行任务：不依赖 Keil Assistant 插件，Ctrl+Shift+B 直接编译。
+    // UV4 参数：-b 编译 / -r 全重编 / -f 编译并下载 / -j0 不弹窗 / -o 输出日志（必须绝对路径）。
+    // 退出码：0=无错无警，1=有警告，2=有错误，3=致命错误 → >=2 才算任务失败。
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Keil: Build",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile",
+                "-Command",
+                "$log='${workspaceFolder}\\MDK-ARM\\build.log'; if(Test-Path $log){Remove-Item $log -Force}; $p=Start-Process -FilePath 'D:\\University\\keil\\MDK\\core\\UV4\\UV4.exe' -ArgumentList '-b','${workspaceFolder}\\MDK-ARM\\Test.uvprojx','-j0','-o',$log -Wait -PassThru; if(Test-Path $log){Get-Content $log}; if($p.ExitCode -ge 2){exit 1} else {exit 0}"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "clear": true,
+                "panel": "dedicated"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Keil: Rebuild",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile",
+                "-Command",
+                "$log='${workspaceFolder}\\MDK-ARM\\build.log'; if(Test-Path $log){Remove-Item $log -Force}; $p=Start-Process -FilePath 'D:\\University\\keil\\MDK\\core\\UV4\\UV4.exe' -ArgumentList '-r','${workspaceFolder}\\MDK-ARM\\Test.uvprojx','-j0','-o',$log -Wait -PassThru; if(Test-Path $log){Get-Content $log}; if($p.ExitCode -ge 2){exit 1} else {exit 0}"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "clear": true,
+                "panel": "dedicated"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Keil: Flash",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile",
+                "-Command",
+                "$log='${workspaceFolder}\\MDK-ARM\\flash.log'; if(Test-Path $log){Remove-Item $log -Force}; $p=Start-Process -FilePath 'D:\\University\\keil\\MDK\\core\\UV4\\UV4.exe' -ArgumentList '-f','${workspaceFolder}\\MDK-ARM\\Test.uvprojx','-j0','-o',$log -Wait -PassThru; if(Test-Path $log){Get-Content $log}; if($p.ExitCode -ge 2){exit 1} else {exit 0}"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "clear": true,
+                "panel": "dedicated"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Keil: Build + Flash",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Keil: Build",
+                "Keil: Flash"
+            ],
+            "group": "build",
+            "problemMatcher": []
+        }
+    ]
+}

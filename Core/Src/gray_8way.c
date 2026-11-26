@@ -18,9 +18,10 @@ Gray_Pin_t Gray_Read_Fast(void)
   val |= (idr & CR3_Pin) ? 0x40 : 0x00;
   val |= (idr & CR4_Pin) ? 0x80 : 0x00;
 
-#ifdef FIX_GRAY
-  val |= 0x80;
-#endif
+  // 原代码是 #ifdef FIX_GRAY / val |= 0x80; / #endif —— 已删除：
+  // FIX_GRAY 定义在 start.h，而本文件不包含 start.h，该分支永远不生效(死代码)；
+  // 更危险的是：若哪天被包含进来，val |= 0x80 之后还有 GRAY_REVERSE 的按位取反，
+  // CR4 会恒为"无黑线"，右端探头等于失效。要屏蔽某个探头请直接改上面的掩码。
 
   if (GRAY_REVERSE)
   {

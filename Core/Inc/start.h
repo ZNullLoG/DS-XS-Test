@@ -12,8 +12,11 @@ static inline void start(void)
     uint8_t mode = 0;
     PID_t pid_motor_left, pid_motor_right; // 电机PID
 
-    PID_Init(&pid_motor_left, 0.10f, 0.0f, 0.15f, 0.0025f, 0.0f, 0.25f, -0.3f, 0.3f);
-    PID_Init(&pid_motor_right, 0.10f, 0.0f, 0.15f, 0.0025f, 0.0f, 0.25f, -0.3f, 0.3f);
+    // kp=0.45: pos=1时差速修正0.45(再被±0.3限幅)，保证有真正的纠偏能力
+    // kd 已按采样周期归一化(单位: 速度/误差/秒)，ki 暂不开积分
+    // min_err 取半个探头量化步长(1/14/2≈0.035)，过滤传感器一位抖动
+    PID_Init(&pid_motor_left, 0.32f, 0.0f, 0.008f, 0.035f, 0.30f, 0.30f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_right, 0.32f, 0.0f, 0.008f, 0.035f, 0.30f, 0.30f, -0.3f, 0.3f);
 
     // 初始化
     OLED_Init();

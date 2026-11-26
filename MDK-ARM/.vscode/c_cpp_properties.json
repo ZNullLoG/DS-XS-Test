@@ -1,20 +1,22 @@
 {
     "configurations": [
         {
-            "name": "Test",
+            "name": "Test_Test",
             "includePath": [
-                "d:\\0\\STM32\\Test\\Core\\Inc",
-                "d:\\0\\STM32\\Test\\Drivers\\STM32F4xx_HAL_Driver\\Inc",
-                "d:\\0\\STM32\\Test\\Drivers\\STM32F4xx_HAL_Driver\\Inc\\Legacy",
-                "d:\\0\\STM32\\Test\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include",
-                "d:\\0\\STM32\\Test\\Drivers\\CMSIS\\Include",
-                "D:\\Keil\\Core\\ARM\\ARMCC\\include",
-                "D:\\Keil\\Core\\ARM\\ARMCC\\include\\arm_linux",
-                "D:\\Keil\\Core\\ARM\\ARMCC\\include\\arm_linux_compat",
-                "D:\\Keil\\Core\\ARM\\ARMCC\\include\\rw",
-                "d:\\0\\STM32\\Test\\MDK-ARM",
-                "d:\\0\\STM32\\Test\\Core\\Src",
-                "d:\\0\\STM32\\Test\\Drivers\\STM32F4xx_HAL_Driver\\Src"
+                "d:\\Github\\DS-XS-Test\\Core\\Inc",
+                "d:\\Github\\DS-XS-Test\\Drivers\\STM32F4xx_HAL_Driver\\Inc",
+                "d:\\Github\\DS-XS-Test\\Drivers\\STM32F4xx_HAL_Driver\\Inc\\Legacy",
+                "d:\\Github\\DS-XS-Test\\Drivers\\CMSIS\\Device\\ST\\STM32F4xx\\Include",
+                "d:\\Github\\DS-XS-Test\\Drivers\\CMSIS\\Include",
+                "D:\\University\\keil\\MDK\\core\\ARM\\ARMCC\\include",
+                "D:\\University\\keil\\MDK\\core\\ARM\\ARMCC\\include\\arm_linux",
+                "D:\\University\\keil\\MDK\\core\\ARM\\ARMCC\\include\\arm_linux_compat",
+                "D:\\University\\keil\\MDK\\core\\ARM\\ARMCC\\include\\rw",
+                "d:\\Github\\DS-XS-Test\\MDK-ARM",
+                "d:\\Github\\DS-XS-Test\\Core\\Src",
+                "d:\\Github\\DS-XS-Test\\Core\\Src\\item",
+                "d:\\Github\\DS-XS-Test\\Drivers\\STM32F4xx_HAL_Driver\\Src",
+                "${default}"
             ],
             "defines": [
                 "USE_HAL_DRIVER",
@@ -78,7 +80,6 @@
                 "__ror(x,y)=0U",
                 "__schedule_barrier()=",
                 "__semihost(x,y)=0",
-                "__sev()=",
                 "__sqrt(x)=0.0",
                 "__sqrtf(x)=0.0f",
                 "__ssat(x,y)=0",

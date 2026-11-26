@@ -12,6 +12,7 @@ void item3(void)
     float pos;                // 质心偏移量
     uint8_t count;            // 探头计数值
     uint8_t i;                // 用于循环
+    uint32_t t_cross;         // 穿过岔路口粗线区/后退找线的超时计时
     uint8_t key = Key_Scan(); // 按键值
 
     OLED_ShowString(16, 48, "Ps:0 Pe:0");
@@ -105,12 +106,14 @@ void item3(void)
         if (count > Gray_MAX)
         {
             i--;
-            while (count > Gray_MAX - 2)
+            // 必须等车完全穿过岔路口粗线区(探头<=2)才允许下一次计数
+            // 原来只 HAL_Delay(15) 根本走不远，同一个岔路口会被数很多次
+            t_cross = HAL_GetTick();
+            while ((count > 2) && (HAL_GetTick() - t_cross < MOTOR_CROSS_MS))
             {
                 Gray_toPos(&pos, &count);
                 Motor_PosPIDControl(pos);
             }
-            HAL_Delay(16 - 1);
         }
 
         Motor_PosPIDControl(pos);

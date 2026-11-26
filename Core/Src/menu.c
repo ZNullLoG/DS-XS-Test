@@ -6,7 +6,7 @@ static unsigned char menu_items[MENU_ITEM_NUM][MENU_ITEM_LEN + 1] = {
 // 滚动窗口的第一项，保证选中项始终可见
 static uint8_t Menu_Top(uint8_t item)
 {
-    return (item < MENU_ROWS - 1) ? 0 : item - (MENU_ROWS - 2);
+    return (item < MENU_ROWS) ? 0 : (uint8_t)(item - (MENU_ROWS - 1));
 }
 
 // 重绘整个菜单
@@ -16,8 +16,11 @@ static void Menu_Draw(uint8_t item)
     uint8_t i;
 
     OLED_Clear();
-    for (i = 0; i < MENU_ROWS - top + 1; i++)
+    for (i = 0; i < MENU_ROWS; i++)
     {
+        if ((uint8_t)(top + i) >= MENU_ITEM_NUM)
+            break;
+
         OLED_ShowString(8, i * 24, menu_items[top + i]);
     }
     OLED_ShowString(0, (item - top) * 24, ">");
@@ -35,34 +38,33 @@ static void Menu_MoveCursor(uint8_t old_item, uint8_t new_item)
     OLED_Refresh();
 }
 
-// 执行菜单项对应的功能
+// 执行菜单项对应的功能：顺序 = 题目要求
 static void Menu_Action(uint8_t item)
 {
     switch (item)
     {
-    case 0:
+    case 0: // 基本要求(1) 指定 1~6 号车库停车(30s)
+        item_task1();
+        break;
+
+    case 1: // 基本要求(2) 指定 A/B/C 行找空位：需要超声波，暂未启用
+        OLED_ShowString(8, 40, "need USD");
+        OLED_Refresh();
+        HAL_Delay(1500 - 1);
+        break;
+
+    case 2: // 基本要求(3) 停车 -> 停稳5s(LED常亮) -> 出库到终点
         item0();
         break;
-    case 1:
-        item1();
+
+    case 3: // 发挥(1) 自动寻找最近空位：需要超声波，暂未启用
+        OLED_ShowString(8, 40, "need USD");
+        OLED_Refresh();
+        HAL_Delay(1500 - 1);
         break;
-    case 2:
-        item2();
-        break;
-    case 3:
+
+    case 4: // 发挥(2) 移库：从某一库位到另一库位
         item3();
-        break;
-    case 4:
-        item4();
-        break;
-    case 5:
-        item5();
-        break;
-    case 6:
-        item6();
-        break;
-    case 7:
-        item7();
         break;
     }
 }

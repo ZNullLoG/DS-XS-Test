@@ -11,6 +11,7 @@ void item2(void)
     float pos;     // 质心偏移量
     uint8_t count; // 探头计数值
     uint8_t i;     // 用于循环
+    uint32_t t_cross;         // 穿过岔路口粗线区/后退找线的超时计时
     // float usd_left;    // 超声波左测距
     float usd_right = -1.0f; // 超声波右测距
 
@@ -23,6 +24,7 @@ void item2(void)
 
     // 主道行驶
     Motor_Forward();
+    Motor_LeaveStartLine(); // 先驶离起跑线，避免把粗线误判为分叉口
     while (P == 0)
     {
         Gray_toPos(&pos, &count);
@@ -84,12 +86,14 @@ void item2(void)
                     P = 2;
                 }
             }
-            while (count > Gray_MAX - 2)
+            // 必须等车完全穿过岔路口粗线区(探头<=2)才允许下一次计数
+            // 原来只 HAL_Delay(15) 根本走不远，同一个岔路口会被数很多次
+            t_cross = HAL_GetTick();
+            while ((count > 2) && (HAL_GetTick() - t_cross < MOTOR_CROSS_MS))
             {
                 Gray_toPos(&pos, &count);
                 Motor_PosPIDControl(pos);
             }
-            HAL_Delay(16 - 1);
         }
 
         Motor_PosPIDControl(pos);
@@ -101,13 +105,23 @@ void item2(void)
         Motor_TurnControl(-1, 1);
     }
 
-    // 后退直到离开红线
+    // 后退直到离开红线(线头只剩0~1个探头时直行，避免绕着线头打转)
     Motor_Backward();
     Gray_toPos(&pos, &count);
-    while (count != 0)
+    t_cross = HAL_GetTick(); // 后退超时：防止一直压着线导致死循环
+    while ((count != 0) && (HAL_GetTick() - t_cross < MOTOR_RECOVER_MS))
     {
         Gray_toPos(&pos, &count);
-        Motor_PosPIDControl(pos);
+
+        if (count <= 1)
+        {
+            Motor_LeftSpeed(MOTOR_BASE);
+            Motor_RightSpeed(MOTOR_BASE);
+        }
+        else
+        {
+            Motor_PosPIDControl(pos);
+        }
     }
 
     // 后退一个灰度-轮胎距离
