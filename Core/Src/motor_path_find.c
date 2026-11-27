@@ -38,9 +38,7 @@ void Motor_FixLenControl(float len)
         len_abs = len;
 
     Motor_GetLeftEncoder(); // 清零
-    PID(_pid_left, 0.0f, 0.0f);
     Motor_GetRightEncoder(); // 清零
-    PID(_pid_right, 0.0f, 0.0f);
 
     // 最小速度缓冲
     Motor_LeftSpeed(MOTOR_MIN);
@@ -49,9 +47,9 @@ void Motor_FixLenControl(float len)
     while (left_len < len_abs || right_len < len_abs)
     {
         enc = Motor_GetLeftRad();
-        left_len += (float)(enc > 0 ? enc : -enc) * MOTOR_ENCODER_LEN;
+        left_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_LEN;
         enc = Motor_GetRightRad();
-        right_len += (float)(enc > 0 ? enc : -enc) * MOTOR_ENCODER_LEN;
+        right_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_LEN;
 
         // 计算输出
         Motor_LeftSpeed(MOTOR_BASE * (1.0f - left_len / len_abs) + MOTOR_MIN);
