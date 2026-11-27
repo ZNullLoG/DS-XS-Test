@@ -1,6 +1,8 @@
 #ifndef __PID_H
 #define __PID_H
 
+#include "main.h"
+
 // PID参数
 typedef struct
 {
@@ -15,9 +17,10 @@ typedef struct
   float min_out; // 最小截断输出: 输出的最小值，低于此值将截断为0，防止抖动
   float max_out; // 最大输出: 输出的最大值，超过此值将截断为最大值，防止过大输出
 
-  float err_old; // 旧误差
-  float i_sum;   // 积分量
-  float d_old;   // 旧微分量
+  float err_old;     // 旧误差
+  float i_sum;       // 积分量
+  float d_old;       // 旧微分量
+  uint64_t time_old; // 上次更新时间
 } PID_t;
 
 // PID创建

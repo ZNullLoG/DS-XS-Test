@@ -16,7 +16,7 @@ void Motor_PosPIDControl(float pos)
 {
     float err = motor_mode ? -pos : pos;
 
-    // 在基准速度上叠加差速修正，保持两轮同向前进
+    // 差速修正，保持两轮同向前进
     Motor_LeftSpeed(MOTOR_BASE + PID(_pid_left, err, 0.0f));
     Motor_RightSpeed(MOTOR_BASE + PID(_pid_right, -err, 0.0f));
 }
@@ -26,7 +26,7 @@ void Motor_FixLenControl(float len)
     float left_len = 0;  // 左电机编码器步长总数
     float right_len = 0; // 右电机编码器步长总数
     float len_abs;       // len绝对值
-    int16_t enc;         // 编码器读数缓冲
+    float enc;           // 编码器读数缓冲
 
     if (len < 0.0f)
     {
@@ -43,26 +43,19 @@ void Motor_FixLenControl(float len)
     PID(_pid_right, 0.0f, 0.0f);
 
     // 最小速度缓冲
-    Motor_LeftSpeed(MOTOR_MIN + PID(_pid_left, 0.0f, 0.0f));
-    Motor_RightSpeed(MOTOR_MIN + PID(_pid_right, 0.0f, 0.0f));
+    Motor_LeftSpeed(MOTOR_MIN);
+    Motor_RightSpeed(MOTOR_MIN);
 
     while (left_len < len_abs || right_len < len_abs)
     {
-        enc = Motor_GetLeftEncoder();
-        left_len += (float)(enc > 0 ? enc : -enc) * MOTOR_ENCODER_SIZE * MOTOR_ENCODER_LEN;
-        enc = Motor_GetRightEncoder();
-        right_len += (float)(enc > 0 ? enc : -enc) * MOTOR_ENCODER_SIZE * MOTOR_ENCODER_LEN;
+        enc = Motor_GetLeftRad();
+        left_len += (float)(enc > 0 ? enc : -enc) * MOTOR_ENCODER_LEN;
+        enc = Motor_GetRightRad();
+        right_len += (float)(enc > 0 ? enc : -enc) * MOTOR_ENCODER_LEN;
 
-        // 计算PID输出
-        if (left_len < len_abs)
-            Motor_LeftSpeed(MOTOR_BASE + PID(_pid_left, right_len - left_len, 0.0f));
-        else
-            Motor_LeftSpeed(0.0f);
-
-        if (right_len < len_abs)
-            Motor_RightSpeed(MOTOR_BASE + PID(_pid_right, left_len - right_len, 0.0f));
-        else
-            Motor_RightSpeed(0.0f);
+        // 计算输出
+        Motor_LeftSpeed(MOTOR_BASE * (1.0f - left_len / len_abs) + MOTOR_MIN);
+        Motor_RightSpeed(MOTOR_BASE * (1.0f - right_len / len_abs) + MOTOR_MIN);
     }
 
     Motor_Stop();
@@ -85,6 +78,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
 
     if (forward)
     {
+        Motor_Forward();
         Motor_FixLenControl(MOTOR_GRAY_SPACING);
     }
 
@@ -96,6 +90,12 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
         if (dir < 0)
         {
             Motor_Turn_left();
+
+            gray_pin = Gray_Read_Fast();
+            while ((gray_pin & 0xC0) > 0 || !((gray_pin & 0x03) > 0)) // 判断左右侧是否检测到黑线
+            {
+                gray_pin = Gray_Read_Fast();
+            }
 
             gray_pin = Gray_Read_Fast();
             while ((gray_pin & 0x03) > 0 || !((gray_pin & 0xC0) > 0)) // 判断左右侧是否检测到黑线(反测保障)，防止路口有偏差
@@ -112,6 +112,12 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
         else if (dir > 0)
         {
             Motor_Turn_right();
+
+            gray_pin = Gray_Read_Fast();
+            while ((gray_pin & 0x03) > 0 || !((gray_pin & 0xC0) > 0)) // 判断左右侧是否检测到黑线
+            {
+                gray_pin = Gray_Read_Fast();
+            }
 
             gray_pin = Gray_Read_Fast();
             while ((gray_pin & 0xC0) > 0 || !((gray_pin & 0x03) > 0)) // 判断左右侧是否检测到黑线(反测保障)，防止路口有偏差
@@ -147,7 +153,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
                 else if (pos < 0)
                     Motor_Turn_left();
             }
-            HAL_Delay(10 - 1);
+            HAL_Delay(60 - 1);
         }
     }
 
@@ -173,7 +179,7 @@ void Motor_Turn_left(void)
     Motor_Left_Backward();
     Motor_Right_Forward();
 
-    Motor_LeftSpeed((MOTOR_TURN_L + MOTOR_MIN) * MOTOR_TURN_F_L); // 注意调整（摩擦系数）
+    Motor_LeftSpeed(MOTOR_TURN_L * MOTOR_TURN_F_L + MOTOR_MIN); // 注意调整（摩擦系数）
     Motor_RightSpeed(MOTOR_TURN_R);
 }
 
@@ -182,7 +188,7 @@ void Motor_Turn_right(void)
     Motor_Left_Forward();
     Motor_Right_Backward();
 
-    Motor_RightSpeed((MOTOR_TURN_R + MOTOR_MIN) * MOTOR_TURN_F_R); // 注意调整（摩擦系数）
+    Motor_RightSpeed(MOTOR_TURN_R * MOTOR_TURN_F_R + MOTOR_MIN); // 注意调整（摩擦系数）
     Motor_LeftSpeed(MOTOR_TURN_L);
 }
 

@@ -92,44 +92,34 @@ void Motor_RightSpeed(float speed)
     __HAL_TIM_SET_COMPARE(&PWM_Motor, TIM_CHANNEL_2, s); // 设置右电机PWM(Fast)
 }
 
-int16_t Motor_GetLeftEncoder(void)
+uint16_t Motor_GetLeftEncoder(void)
 {
     int16_t count;
-    uint32_t primask = __get_PRIMASK(); // 获取中断
-
-    __disable_irq(); // 禁用中断
 
     count = __HAL_TIM_GET_COUNTER(&Encoder_ML) - 32768;
     __HAL_TIM_SET_COUNTER(&Encoder_ML, 32768); // 读取后清零计数器(Fast)
 
-    __set_PRIMASK(primask); // 恢复中断
-
     return count;
 }
 
-int16_t Motor_GetRightEncoder(void)
+uint16_t Motor_GetRightEncoder(void)
 {
     int16_t count;
-    uint32_t primask = __get_PRIMASK(); // 获取中断
-
-    __disable_irq(); // 禁用中断
 
     count = __HAL_TIM_GET_COUNTER(&Encoder_MR) - 32768;
     __HAL_TIM_SET_COUNTER(&Encoder_MR, 32768); // 读取后清零计数器(Fast)
-
-    __set_PRIMASK(primask); // 恢复中断
 
     return count;
 }
 
 float Motor_GetLeftRad(void)
 {
-    return Motor_GetLeftEncoder() * MOTOR_ENCODER_SIZE;
+    return Motor_GetLeftEncoder() * MOTOR_ENCODER_VAL * Pi2;
 }
 
 float Motor_GetRightRad(void)
 {
-    return Motor_GetRightEncoder() * MOTOR_ENCODER_SIZE;
+    return Motor_GetRightEncoder() * MOTOR_ENCODER_VAL * Pi2;
 }
 
 void Motor_LeftControl(float rad)

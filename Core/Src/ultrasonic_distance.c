@@ -1,5 +1,5 @@
 #include "ultrasonic_distance.h"
-#include "delay_us.h"
+#include "us.h"
 
 static float *distanceL; // 左距离缓冲
 static float *distanceR; // 右距离缓冲
@@ -15,7 +15,7 @@ void USD_Init(void)
 
 void USD_Start()
 {
-    DelayUs(80);
+    UsDelay(80);
 
     __HAL_TIM_CLEAR_FLAG(&Echo_USD, TIM_FLAG_UPDATE);
     __HAL_TIM_SET_COUNTER(&Echo_USD, 0);

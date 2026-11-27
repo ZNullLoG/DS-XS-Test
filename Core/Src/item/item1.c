@@ -3,7 +3,7 @@
 #include "led.h"
 #include "motor_path_find.h"
 #include "ultrasonic_distance.h"
-#include "delay_us.h"
+#include "us.h"
 
 void item1(void)
 {
@@ -79,7 +79,7 @@ void item1(void)
 
     while (usd_left == -1.0f || usd_right == -1.0f)
     {
-        DelayUs(50);
+        UsDelay(50);
     }
 
     if (usd_left >= 60.0f)
@@ -95,7 +95,7 @@ void item1(void)
     i = 0;
     while (usd_right == -1.0f && i < 255)
     {
-        DelayUs(160);
+        UsDelay(160);
         i++;
         if (i > 196)
         {

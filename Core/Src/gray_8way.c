@@ -1,5 +1,5 @@
 #include "gray_8way.h"
-#include "delay_us.h"
+#include "us.h"
 
 #define GRAY_DEBOUNCE_MAX (uint8_t)8 // 去抖最大重试次数
 
@@ -37,14 +37,14 @@ Gray_Pin_t Gray_Read(void)
   uint8_t val_old;
   uint8_t retry = 0;
 
-  DelayUs(60);
+  UsDelay(60);
   val_old = Gray_Read_Fast();
 
   // 去抖
   while ((val != val_old) && (retry < GRAY_DEBOUNCE_MAX))
   {
     val_old = val;
-    DelayUs(30);
+    UsDelay(30);
     val = Gray_Read_Fast();
     retry++;
   }

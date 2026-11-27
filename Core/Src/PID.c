@@ -1,4 +1,5 @@
 #include "PID.h"
+#include "us.h"
 
 void PID_Init(PID_t *pid, float kp, float ki, float kd, float min_err, float max_err, float i_max, float d_alpha, float min_out, float max_out)
 {
@@ -15,12 +16,14 @@ void PID_Init(PID_t *pid, float kp, float ki, float kd, float min_err, float max
   pid->err_old = 0.0f;
   pid->i_sum = 0.0f;
   pid->d_old = 0.0f;
+  pid->time_old = UsGet();
 }
 
 float PID(PID_t *pid, float val, float val_target)
 {
   float err = val - val_target;
   float out, p_out, i_out, d_out;
+  uint64_t time = UsGet();
 
   // 最小误差处理
   if ((err > 0.0f ? err : -err) < pid->min_err)
@@ -32,7 +35,7 @@ float PID(PID_t *pid, float val, float val_target)
   p_out = pid->kp * err;
 
   // 积分项
-  pid->i_sum += err;
+  pid->i_sum += err / (time - pid->time_old);
   // 积分项饱和
   if (pid->i_sum > pid->i_max)
     pid->i_sum = pid->i_max;
@@ -42,7 +45,7 @@ float PID(PID_t *pid, float val, float val_target)
   i_out = pid->ki * pid->i_sum;
 
   // 微分项
-  d_out = pid->kd * (err - pid->err_old);
+  d_out = pid->kd * (err - pid->err_old) / (time - pid->time_old);
   d_out = (1 - pid->d_alpha) * d_out + pid->d_alpha * pid->d_old;
   pid->d_old = d_out;
 
@@ -55,5 +58,6 @@ float PID(PID_t *pid, float val, float val_target)
     out = pid->max_out;
 
   pid->err_old = err;
+  pid->time_old = time;
   return out;
 }

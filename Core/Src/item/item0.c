@@ -106,16 +106,19 @@ void item0(void)
 
     // 回到主道
     Motor_Backward();
-    Motor_FixLenControl(CAR_SPACING); // 后退一个车长
+    Motor_FixLenControl(CAR_SPACING + 5); // 后退一个车长
+
     // 后退到分叉口
-    while (count < Gray_MAX)
+    Gray_toPos(&pos, &count);
+    Motor_PosPIDControl(pos / 4);
+    while (count < Gray_MAX - 2)
     {
         Gray_toPos(&pos, &count);
-        Motor_PosPIDControl(pos);
     }
 
     // 转向
-    Motor_FixLenControl(MOTOR_GRAY_SPACING); // 回退一个偏移
+    Motor_Forward();
+    Motor_FixLenControl(MOTOR_GRAY_SPACING);
     if (P == 2)
     {
         Motor_TurnControl(-1, 0);

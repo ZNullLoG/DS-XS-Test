@@ -7,10 +7,10 @@ extern TIM_HandleTypeDef htim2;
 extern TIM_HandleTypeDef htim4;
 extern TIM_HandleTypeDef htim9;
 
-#define MOTOR_PWM_MAX (uint16_t)(1680 - 1)             // 电机最大速度(PWM)
-#define MOTOR_MIN (float)0.2                           // 电机最小停转速度
-#define MOTOR_ENCODER_SIZE (float)(6.2831853f / 52.0f) // 电机编码器步长
-#define MOTOR_ENCODER_VAL (uint8_t)(52.0f * 20.0f)     // 电机编码器圈周期:计数器频率*电机减速比
+#define MOTOR_PWM_MAX (uint16_t)(1680 - 1)              // 电机最大速度(PWM)
+#define MOTOR_MIN (float)0.2                            // 电机最小停转速度
+#define MOTOR_ENCODER_VAL (float)(13.0f * 4.0f / 20.0f) // 电机编码器圈周期:计数器频率*电机减速比
+#define Pi2 (float)6.2831853f                           // Π
 
 // 左电机正反转切换
 #define Motor_Left_Forward()                                         \
@@ -47,10 +47,10 @@ void Motor_LeftSpeed(float speed);
 void Motor_RightSpeed(float speed);
 
 // 获取左电机编码器计数值
-int16_t Motor_GetLeftEncoder(void);
+uint16_t Motor_GetLeftEncoder(void);
 
 // 获取右电机编码器计数值
-int16_t Motor_GetRightEncoder(void);
+uint16_t Motor_GetRightEncoder(void);
 
 // 获取左电机编码器步值(rad)
 float Motor_GetLeftRad(void);
