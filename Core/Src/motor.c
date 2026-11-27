@@ -92,7 +92,7 @@ void Motor_RightSpeed(float speed)
     __HAL_TIM_SET_COMPARE(&PWM_Motor, TIM_CHANNEL_2, s); // 设置右电机PWM(Fast)
 }
 
-uint16_t Motor_GetLeftEncoder(void)
+int16_t Motor_GetLeftEncoder(void)
 {
     int16_t count;
 
@@ -102,7 +102,7 @@ uint16_t Motor_GetLeftEncoder(void)
     return count;
 }
 
-uint16_t Motor_GetRightEncoder(void)
+int16_t Motor_GetRightEncoder(void)
 {
     int16_t count;
 
@@ -114,12 +114,12 @@ uint16_t Motor_GetRightEncoder(void)
 
 float Motor_GetLeftRad(void)
 {
-    return Motor_GetLeftEncoder() * MOTOR_ENCODER_VAL * Pi2;
+    return Motor_GetLeftEncoder() * Pi2 / MOTOR_ENCODER_VAL;
 }
 
 float Motor_GetRightRad(void)
 {
-    return Motor_GetRightEncoder() * MOTOR_ENCODER_VAL * Pi2;
+    return Motor_GetRightEncoder() * Pi2 / MOTOR_ENCODER_VAL;
 }
 
 void Motor_LeftControl(float rad)

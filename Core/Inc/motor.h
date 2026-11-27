@@ -47,10 +47,10 @@ void Motor_LeftSpeed(float speed);
 void Motor_RightSpeed(float speed);
 
 // 获取左电机编码器计数值
-uint16_t Motor_GetLeftEncoder(void);
+int16_t Motor_GetLeftEncoder(void);
 
 // 获取右电机编码器计数值
-uint16_t Motor_GetRightEncoder(void);
+int16_t Motor_GetRightEncoder(void);
 
 // 获取左电机编码器步值(rad)
 float Motor_GetLeftRad(void);
