@@ -122,7 +122,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
 
         // 对齐路径
         Gray_toPos(&pos, &count);
-        while (pos > 0.125f || pos < -0.125f)
+        while ((pos > 0.0f ? pos : -pos) > 0.125f)
         {
             /*
             // 此处不使用PID，如有需要，可进行优化
@@ -135,9 +135,9 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
             else if (pos < 0)
                 Motor_Turn_left();
 
-            HAL_Delay(5 - 1);
+            HAL_Delay(2 - 1);
             Motor_Stop();
-            HAL_Delay(10 - 1);
+            HAL_Delay(5 - 1);
 
             Gray_toPos(&pos, &count);
         }

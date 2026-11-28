@@ -62,7 +62,7 @@ float Motor_Init(void)
         speed_ratio *= (float)left_count / (float)right_count;
     }
 
-    speed_ratio = 0.94f; // 正式版固定
+    speed_ratio = 0.91f; // 正式版固定
 
     return speed_ratio;
 }
