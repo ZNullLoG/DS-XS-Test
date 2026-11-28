@@ -80,7 +80,7 @@ static inline void start(void)
         USD_R(&len);
         USD_Start();
 
-        HAL_Delay(150 - 1);
+        HAL_Delay(200 - 1);
 
         if (pos < 0)
         {
@@ -90,7 +90,7 @@ static inline void start(void)
         else
             OLED_ShowChar(16, 0, ' ');
 
-        if (len == -1)
+        if (len < 0.0f)
             OLED_ShowChar(88, 0, '!');
         else
             OLED_ShowChar(88, 0, ' ');

@@ -5,7 +5,7 @@
 
 extern TIM_HandleTypeDef htim1;
 
-#define USD_SPEED (uint16_t)340 // 声波速度(mm/ms)
+#define USD_SPEED (uint16_t)(340 * 8) // 声波速度(mm/ms)*计时器减速倍数
 
 // 超声波初始化
 void USD_Init(void);
