@@ -94,11 +94,7 @@ void item1(void)
         UsDelay(160);
         i++;
         if (i == 63)
-        {
             usd_right = 170.0f;
-            Motor_LeftSpeed(0.0f);
-            Motor_RightSpeed(0.0f);
-        }
     }
 
     if (usd_right >= 60.0f)

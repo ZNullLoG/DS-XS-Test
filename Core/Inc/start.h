@@ -87,11 +87,7 @@ static inline void start(void)
             UsDelay(160);
             i++;
             if (i == 63)
-            {
                 len = 170.0f;
-                Motor_LeftSpeed(0.0f);
-                Motor_RightSpeed(0.0f);
-            }
         }
 
         if (pos < 0)
