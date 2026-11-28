@@ -5,8 +5,8 @@
 
 void item3(void)
 {
-    uint8_t P_start = 0;      // 起始车位：1~8，单数左，双数右
-    uint8_t P_end = 0;        // 目标车位：1~8
+    uint8_t P_start = 0;      // 起始车位：1~6，单数左，双数右
+    uint8_t P_end = 0;        // 目标车位：1~6
     uint8_t L = 0;            // 需要经过的行数
     int8_t dir;               // 转向方向：单数左，双数右
     float pos;                // 质心偏移量
@@ -22,8 +22,8 @@ void item3(void)
     {
         if (key & KEY1_Scan)
         {
-            P_start++;
-            if (P_start > 8)
+            P_start++;// 起始车位：1~6，单数左，双数右
+            if (P_start > 6)
                 P_start = 1;
             OLED_ShowNum(40, 48, P_start, 1);
             OLED_Refresh();
@@ -31,8 +31,8 @@ void item3(void)
         if (key & KEY0_Scan)
         {
             P_start--;
-            if (P_start > 8)
-                P_start = 8;
+            if (P_start < 1)
+                P_start = 6;
             OLED_ShowNum(40, 48, P_start, 1);
             OLED_Refresh();
         }
@@ -46,8 +46,8 @@ void item3(void)
     {
         if (key & KEY1_Scan)
         {
-            P_end++;
-            if (P_end > 8)
+            P_end++;// 目标车位：1~6
+            if (P_end > 6)
                 P_end = 1;
             OLED_ShowNum(80, 48, P_end, 1);
             OLED_Refresh();
@@ -55,8 +55,8 @@ void item3(void)
         if (key & KEY0_Scan)
         {
             P_end--;
-            if (P_end > 8)
-                P_end = 8;
+            if (P_end < 1)
+                P_end = 6;
             OLED_ShowNum(80, 48, P_end, 1);
             OLED_Refresh();
         }
@@ -158,10 +158,11 @@ void item3(void)
     Motor_FixLenControl(CAR_SPACING);
 
     // 停车
-    for (i = 0; i < 64; i++)
+    for (i = 0; i < 6; i++)
     {
         LED3_ON();
-        HAL_Delay(60 - 1);
+        HAL_Delay(100 - 1);
         LED3_OFF();
+        HAL_Delay(100 - 1);
     }
 }
