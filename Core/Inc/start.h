@@ -7,6 +7,7 @@
 
 static inline void start(void)
 {
+    uint8_t i;
     uint8_t key = 0;
     uint8_t mode = 0;
     uint64_t time = 0;
@@ -80,13 +81,14 @@ static inline void start(void)
         USD_R(&len);
         USD_Start();
 
-        while (usd_right == -1.0f && i < 64)
+        i = 0;
+        while (len == -1.0f && i < 64)
         {
             UsDelay(160);
             i++;
             if (i > 196)
             {
-                usd_right = 170.0f;
+                len = 170.0f;
                 Motor_LeftSpeed(0.0f);
                 Motor_RightSpeed(0.0f);
             }
