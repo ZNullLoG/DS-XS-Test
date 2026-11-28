@@ -142,5 +142,6 @@ void item1(void)
         LED3_ON();
         HAL_Delay(200 - 1);
         LED3_OFF();
+        HAL_Delay(200 - 1);
     }
 }

@@ -7,7 +7,7 @@
 
 void item2(void)
 {
-    uint8_t P = 0;     // 车位信息：0：右车位(已测)存在 1：第1行右车位不存在 2：第2行右车位不存在
+    uint8_t P = 1;     // 车位信息：0：右车位(已测)存在 1：第1行右车位(待测)不存在 2：第2行右车位(待测)不存在
     float pos;         // 质心偏移量
     uint8_t count = 0; // 探头计数值
     uint8_t i;         // 用于循环
@@ -21,7 +21,7 @@ void item2(void)
     HAL_Delay(6000 - 1); // 延时启动
     LED2_OFF();
 
-    while (P)
+    while (P > 0)
     {
         // 主道行驶
         Motor_Forward();
@@ -51,9 +51,17 @@ void item2(void)
         else
             P++;
 
-        if (P == 3)
+        if (P == 4)
         {
-            Motor_TurnControl(2, 0);
+            Motor_Forward();
+            while (count < Gray_MAX)
+            {
+                Gray_toPos(&pos, &count);
+                Motor_PosPIDControl(pos);
+            }
+
+            Motor_TurnControl(2, 1);
+            P = 1;
         }
     }
 
@@ -84,10 +92,11 @@ void item2(void)
     Motor_FixLenControl(CAR_SPACING);
 
     // 停车
-    for (i = 0; i < 64; i++)
+    for (i = 0; i < 16; i++)
     {
         LED3_ON();
-        HAL_Delay(60 - 1);
+        HAL_Delay(200 - 1);
         LED3_OFF();
+        HAL_Delay(200 - 1);
     }
 }

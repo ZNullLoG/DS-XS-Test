@@ -5,7 +5,7 @@
 
 void item0(void)
 {
-    uint8_t P = 0;            // 位置参数，范围 0~8, 单数左，双数右
+    uint8_t P = 0;            // 位置参数，范围 0~6, 单数左，双数右
     float pos;                // 质心偏移量
     uint8_t count = 0;        // 探头计数值
     uint8_t key = Key_Scan(); // 按键值
@@ -20,7 +20,7 @@ void item0(void)
         if (key & KEY1_Scan)
         {
             P++;
-            if (P > 8)
+            if (P > 6)
                 P = 1;
             OLED_ShowNum(32, 48, P, 1);
             OLED_Refresh();
@@ -28,8 +28,8 @@ void item0(void)
         if (key & KEY0_Scan)
         {
             P--;
-            if (P > 8)
-                P = 8;
+            if (P > 6)
+                P = 6;
             OLED_ShowNum(32, 48, P, 1);
             OLED_Refresh();
         }

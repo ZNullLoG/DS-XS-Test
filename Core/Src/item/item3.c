@@ -170,11 +170,11 @@ void item3(void)
     Motor_FixLenControl(CAR_SPACING);
 
     // 停车
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < 16; i++)
     {
         LED3_ON();
-        HAL_Delay(100 - 1);
+        HAL_Delay(200 - 1);
         LED3_OFF();
-        HAL_Delay(100 - 1);
+        HAL_Delay(200 - 1);
     }
 }

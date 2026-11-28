@@ -141,6 +141,13 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
 
             Gray_toPos(&pos, &count);
         }
+
+        // 准备第二次旋转
+        if (dir > 0)
+        {
+            Motor_Backward();
+            Motor_FixLenControl(CAR_SPACING);
+        }
     }
 }
 
