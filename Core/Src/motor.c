@@ -6,6 +6,7 @@ float Motor_Init(void)
 {
     int32_t left_count;
     int32_t right_count;
+    uint8_t i;
 
     // 启动PWM
     HAL_TIM_PWM_Start(&PWM_Motor, TIM_CHANNEL_1);
@@ -26,37 +27,40 @@ float Motor_Init(void)
     HAL_TIM_Base_Start(&Encoder_MR);
 
     // 对齐转速
-    Motor_Left_Forward();
-    Motor_Right_Forward();
-    Motor_LeftSpeed(0.55f);
-    Motor_RightSpeed(0.55f);
-    HAL_Delay(300 - 1);
-
-    // 定时器计数器复位
-    __HAL_TIM_SET_COUNTER(&Encoder_ML, 32768);
-    __HAL_TIM_SET_COUNTER(&Encoder_MR, 32768);
-
-    // 对齐转速
-    HAL_Delay(3000 - 1);
-    left_count = Motor_GetLeftEncoder();
-    right_count = Motor_GetRightEncoder();
-
-    // 停止电机
-    Motor_LeftSpeed(0.0f);
-    Motor_RightSpeed(0.0f);
-
-    if (left_count == 0 || right_count == 0)
+    for (i = 0; i < 1; i++)
     {
-        Error_Handler();
-        return 0.0f;
+        Motor_Left_Forward();
+        Motor_Right_Forward();
+        Motor_LeftSpeed(0.52f);
+        Motor_RightSpeed(0.52f);
+        HAL_Delay(300 - 1);
+
+        // 定时器计数器复位
+        __HAL_TIM_SET_COUNTER(&Encoder_ML, 32768);
+        __HAL_TIM_SET_COUNTER(&Encoder_MR, 32768);
+
+        // 对齐转速
+        HAL_Delay(3000 - 1);
+        left_count = Motor_GetLeftEncoder();
+        right_count = Motor_GetRightEncoder();
+
+        // 停止电机
+        Motor_LeftSpeed(0.0f);
+        Motor_RightSpeed(0.0f);
+
+        if (left_count == 0 || right_count == 0)
+        {
+            Error_Handler();
+            return 0.0f;
+        }
+
+        if (left_count < 0)
+            left_count = -left_count;
+        if (right_count < 0)
+            right_count = -right_count;
+
+        speed_ratio *= (float)left_count / (float)right_count;
     }
-
-    if (left_count < 0)
-        left_count = -left_count;
-    if (right_count < 0)
-        right_count = -right_count;
-
-    speed_ratio = (float)left_count / (float)right_count;
 
     return speed_ratio;
 }

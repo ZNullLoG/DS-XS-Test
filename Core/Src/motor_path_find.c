@@ -37,7 +37,7 @@ void Motor_FixLenControl(float len)
     else
         len_abs = len;
 
-    Motor_GetLeftEncoder(); // 清零
+    Motor_GetLeftEncoder();  // 清零
     Motor_GetRightEncoder(); // 清零
 
     // 最小速度缓冲
@@ -90,13 +90,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
             Motor_Turn_left();
 
             gray_pin = Gray_Read_Fast();
-            while ((gray_pin & 0xC0) > 0 || !((gray_pin & 0x03) > 0)) // 判断左右侧是否检测到黑线
-            {
-                gray_pin = Gray_Read_Fast();
-            }
-
-            gray_pin = Gray_Read_Fast();
-            while ((gray_pin & 0x03) > 0 || !((gray_pin & 0xC0) > 0)) // 判断左右侧是否检测到黑线(反测保障)，防止路口有偏差
+            while ((gray_pin & 0x03) > 0) // 判断左侧是否检测到黑线(反测保障)，防止路口有偏差
             {
                 gray_pin = Gray_Read_Fast();
             }
@@ -112,13 +106,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
             Motor_Turn_right();
 
             gray_pin = Gray_Read_Fast();
-            while ((gray_pin & 0x03) > 0 || !((gray_pin & 0xC0) > 0)) // 判断左右侧是否检测到黑线
-            {
-                gray_pin = Gray_Read_Fast();
-            }
-
-            gray_pin = Gray_Read_Fast();
-            while ((gray_pin & 0xC0) > 0 || !((gray_pin & 0x03) > 0)) // 判断左右侧是否检测到黑线(反测保障)，防止路口有偏差
+            while ((gray_pin & 0xC0) > 0) // 判断右侧是否检测到黑线(反测保障)，防止路口有偏差
             {
                 gray_pin = Gray_Read_Fast();
             }
@@ -151,7 +139,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
                 else if (pos < 0)
                     Motor_Turn_left();
             }
-            HAL_Delay(60 - 1);
+            HAL_Delay(10 - 1);
         }
     }
 

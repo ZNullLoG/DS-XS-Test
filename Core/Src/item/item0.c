@@ -143,7 +143,7 @@ void item0(void)
         if (count == 0)
         {
             i++;
-            HAL_Delay(0);
+            HAL_Delay(5 - 1);
         }
         else
             i--;
