@@ -110,7 +110,7 @@ void item0(void)
 
     // 后退到分叉口
     Gray_toPos(&pos, &count);
-    Motor_PosPIDControl(pos / 4);
+    Motor_PosPIDControl(pos / 8);
     while (count < Gray_MAX - 2)
     {
         Gray_toPos(&pos, &count);
@@ -146,7 +146,7 @@ void item0(void)
             HAL_Delay(5 - 1);
         }
         else
-            i--;
+            i = 0;
     }
 
     // 停车

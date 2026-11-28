@@ -135,8 +135,9 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
             else if (pos < 0)
                 Motor_Turn_left();
 
-            HAL_Delay(30 - 1);
+            HAL_Delay(5 - 1);
             Motor_Stop();
+            HAL_Delay(10 - 1);
 
             Gray_toPos(&pos, &count);
         }
