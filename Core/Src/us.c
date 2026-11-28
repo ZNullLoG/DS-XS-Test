@@ -3,7 +3,7 @@
 
 uint32_t cycles_per_us; // 1us 对应的内核周期数
 
-void UsInit(void)
+void Us_Init(void)
 {
     CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
     DWT->CYCCNT = 0;
@@ -25,7 +25,7 @@ void UsDelay(uint16_t us)
     }
 }
 
-uint64_t UsGet(void)
+uint64_t Us_Get(void)
 {
     static uint32_t old;
     static uint32_t cycle = 0; // 溢出循环周期

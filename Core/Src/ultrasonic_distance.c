@@ -53,7 +53,7 @@ void USD_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
             {
                 // 16位计数器回绕由无符号减法自动处理
                 *distanceL = (float)(uint16_t)(L_fall - L_rise) * USD_SPEED / 20000.0f;
-                distanceL = NULL; // 本次测量结束，避免后续回波写入已失效的变量
+                distanceL = NULL; // 测量结束，避免后续回波写入已失效的变量
             }
         }
         else if (htim->Channel == HAL_TIM_ACTIVE_CHANNEL_3)

@@ -10,13 +10,14 @@ static inline void start(void)
     uint8_t key = 0;
     uint8_t mode = 0;
     uint64_t time = 0;
+    float len;
     PID_t pid_motor_left, pid_motor_right; // 电机PID
 
     PID_Init(&pid_motor_left, 0.11f, 0.0f, 0.45f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
     PID_Init(&pid_motor_right, 0.11f, 0.0f, 0.45f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
 
     // 初始化
-    UsInit();
+    Us_Init();
     OLED_Init();
     USD_Init();
 
@@ -53,7 +54,10 @@ static inline void start(void)
         }
 
         key = Key_Scan();
-        time = UsGet();
+
+        // Pos-PID
+
+        time = Us_Get();
         Gray_toPos(&pos, &count);
 
         if (mode == 0)
@@ -70,7 +74,13 @@ static inline void start(void)
         Motor_LeftSpeed(speedL);
         Motor_RightSpeed(speedR);
 
-        OLED_ShowNum(64, 48, (uint16_t)(UsGet() - time), 4);
+        OLED_ShowNum(64, 48, (uint16_t)(Us_Get() - time), 4);
+
+        // USD
+        USD_R(&len);
+        USD_Start();
+
+        HAL_Delay(150 - 1);
 
         if (pos < 0)
         {
@@ -80,15 +90,20 @@ static inline void start(void)
         else
             OLED_ShowChar(16, 0, ' ');
 
+        if (len == -1)
+            OLED_ShowChar(88, 0, '!');
+        else
+            OLED_ShowChar(88, 0, ' ');
+
         OLED_ShowNum(64, 16, Motor_GetLeftEncoder(), 4);
         OLED_ShowNum(64, 32, Motor_GetRightEncoder(), 4);
 
         OLED_ShowNum(24, 0, pos * 1000, 3);
+        OLED_ShowNum(64, 0, len * 10, 3);
         OLED_ShowNum(16, 16, speedL * 1000, 4);
         OLED_ShowNum(16, 32, speedR * 1000, 4);
 
         OLED_Refresh();
-        HAL_Delay(150 - 1);
     }
 
     Motor_LeftSpeed(0.0f);

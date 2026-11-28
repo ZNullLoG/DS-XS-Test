@@ -16,14 +16,14 @@ void PID_Init(PID_t *pid, float kp, float ki, float kd, float min_err, float max
   pid->err_old = 0.0f;
   pid->i_sum = 0.0f;
   pid->d_old = 0.0f;
-  pid->time_old = UsGet();
+  pid->time_old = Us_Get();
 }
 
 float PID(PID_t *pid, float val, float val_target)
 {
   float err = val - val_target;
   float out, p_out, i_out, d_out;
-  uint64_t time = UsGet();
+  uint64_t time = Us_Get();
 
   // 最小误差处理
   if ((err > 0.0f ? err : -err) < pid->min_err)
