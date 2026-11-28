@@ -137,10 +137,10 @@ void item1(void)
     Motor_FixLenControl(CAR_SPACING);
 
     // 停车
-    for (i = 0; i < 64; i++)
+    for (i = 0; i < 16; i++)
     {
         LED3_ON();
-        HAL_Delay(60 - 1);
+        HAL_Delay(200 - 1);
         LED3_OFF();
     }
 }

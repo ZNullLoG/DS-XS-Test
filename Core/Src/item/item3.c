@@ -22,7 +22,7 @@ void item3(void)
     {
         if (key & KEY1_Scan)
         {
-            P_start++;// 起始车位：1~6，单数左，双数右
+            P_start++; // 起始车位：1~6，单数左，双数右
             if (P_start > 6)
                 P_start = 1;
             OLED_ShowNum(40, 48, P_start, 1);
@@ -46,7 +46,7 @@ void item3(void)
     {
         if (key & KEY1_Scan)
         {
-            P_end++;// 目标车位：1~6
+            P_end++; // 目标车位：1~6
             if (P_end > 6)
                 P_end = 1;
             OLED_ShowNum(80, 48, P_end, 1);
@@ -63,41 +63,53 @@ void item3(void)
         key = Key_Scan();
     }
 
-    // 车位号换算为路口序号：1/2 为第 1 个路口，3/4 为第 2 个，依此类推
+    // 车位号换算为行号
     if (P_end >= P_start)
         L = ((P_end + 1) / 2) - ((P_start + 1) / 2);
     else
         L = ((P_start + 1) / 2) - ((P_end + 1) / 2);
 
-    // 未选择车位，或已在目标车位
-    if (P_start == 0 || P_end == 0 || P_start == P_end)
-        return;
-
     LED2_ON();
     HAL_Delay(6000 - 1); // 延时启动
     LED2_OFF();
 
-    // 出库并驶上主道
+    // 出库
     Motor_Backward();
-    Motor_FixLenControl(CAR_SPACING); // 后退一个车长
-    // 后退到分叉口
-    while (count < Gray_MAX)
+    Motor_FixLenControl(CAR_SPACING + 5); // 后退一个车长
+    Gray_toPos(&pos, &count);
+    Motor_PosPIDControl(0.0f);
+    while (count < Gray_MAX - 2)
     {
         Gray_toPos(&pos, &count);
-        Motor_PosPIDControl(pos);
+    }
+
+    // 回退修正
+    Motor_Forward();
+    Motor_FixLenControl(MOTOR_GRAY_SPACING);
+    while ((pos > 0.0f ? pos : -pos) > 0.25f)
+    {
+        if (pos > 0)
+            Motor_Turn_right();
+        else if (pos < 0)
+            Motor_Turn_left();
+
+        HAL_Delay(2 - 1);
+        Motor_Stop();
+        HAL_Delay(5 - 1);
+
+        Gray_toPos(&pos, &count);
     }
 
     // 转向
-    Motor_FixLenControl(MOTOR_GRAY_SPACING); // 回退一个偏移
     if (P_end >= P_start)
         dir = (P_start & 0x01) ? 1 : -1;
     else
         dir = (P_start & 0x01) ? -1 : 1;
     Motor_TurnControl(dir, 0);
-    Gray_toPos(&pos, &count);
 
     // 主道行驶
     Motor_Forward();
+    Gray_toPos(&pos, &count);
     if (L > 0)
     {
         while (count < Gray_MAX)
@@ -117,7 +129,7 @@ void item3(void)
                 Motor_PosPIDControl(pos);
             }
 
-            HAL_Delay(200 - 1);
+            HAL_Delay(80 - 1);
 
             while (count < Gray_MAX)
             {
