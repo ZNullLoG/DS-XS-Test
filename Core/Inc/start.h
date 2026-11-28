@@ -101,15 +101,15 @@ static inline void start(void)
             OLED_ShowChar(16, 0, ' ');
 
         if (len < 0.0f)
-            OLED_ShowChar(88, 0, '!');
+            OLED_ShowChar(96, 0, '!');
         else
-            OLED_ShowChar(88, 0, ' ');
+            OLED_ShowChar(96, 0, ' ');
 
         OLED_ShowNum(64, 16, Motor_GetLeftEncoder(), 4);
         OLED_ShowNum(64, 32, Motor_GetRightEncoder(), 4);
 
         OLED_ShowNum(24, 0, pos * 1000, 3);
-        OLED_ShowNum(64, 0, len * 10, 3);
+        OLED_ShowNum(64, 0, len * 10, 4);
         OLED_ShowNum(16, 16, speedL * 1000, 4);
         OLED_ShowNum(16, 32, speedR * 1000, 4);
 
