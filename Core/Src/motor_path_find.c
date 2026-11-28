@@ -44,7 +44,7 @@ void Motor_FixLenControl(float len)
     Motor_LeftSpeed(MOTOR_MIN);
     Motor_RightSpeed(MOTOR_MIN);
 
-    while (left_len < len_abs || right_len < len_abs)
+    while (left_len < len_abs && right_len < len_abs)
     {
         enc = Motor_GetLeftRad();
         left_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_LEN;
