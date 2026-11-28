@@ -47,7 +47,7 @@ void item1(void)
 
     // 主道行驶
     Motor_Forward();
-    while (L > 1)
+    while (L > 0)
     {
         while (count < Gray_MAX)
         {
@@ -84,6 +84,7 @@ void item1(void)
     else
         P = 0;
     */
+    Motor_Stop();
     USD_R(&usd_right);
     USD_Start();
 
