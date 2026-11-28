@@ -134,11 +134,8 @@ void item0(void)
     i = 0;
     while (i < 24)
     {
-        while (count < Gray_MAX)
-        {
-            Gray_toPos(&pos, &count);
-            Motor_PosPIDControl(pos);
-        }
+        Gray_toPos(&pos, &count);
+        Motor_PosPIDControl(pos);
 
         if (count == 0)
         {
