@@ -89,13 +89,13 @@ void item1(void)
     USD_Start();
 
     i = 0;
-    while (usd_right == -1.0f && i < 255)
+    while (usd_right == -1.0f && i < 64)
     {
         UsDelay(160);
         i++;
         if (i > 196)
         {
-            usd_right = 90.0f;
+            usd_right = 170.0f;
             Motor_LeftSpeed(0.0f);
             Motor_RightSpeed(0.0f);
         }

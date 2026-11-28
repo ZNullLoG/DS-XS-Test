@@ -80,7 +80,17 @@ static inline void start(void)
         USD_R(&len);
         USD_Start();
 
-        HAL_Delay(200 - 1);
+        while (usd_right == -1.0f && i < 64)
+        {
+            UsDelay(160);
+            i++;
+            if (i > 196)
+            {
+                usd_right = 170.0f;
+                Motor_LeftSpeed(0.0f);
+                Motor_RightSpeed(0.0f);
+            }
+        }
 
         if (pos < 0)
         {
@@ -104,6 +114,7 @@ static inline void start(void)
         OLED_ShowNum(16, 32, speedR * 1000, 4);
 
         OLED_Refresh();
+        HAL_Delay(200 - 1);
     }
 
     Motor_LeftSpeed(0.0f);
