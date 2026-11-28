@@ -47,28 +47,23 @@ void item1(void)
 
     // 主道行驶
     Motor_Forward();
-    while (count < Gray_MAX)
-    {
-        Gray_toPos(&pos, &count);
-        Motor_PosPIDControl(pos);
-    }
     while (L > 1)
     {
-        // 分叉口，仅计数一次
-        L--;
-        while (count > Gray_MAX - 2)
-        {
-            Gray_toPos(&pos, &count);
-            Motor_PosPIDControl(pos);
-        }
-
-        HAL_Delay(200 - 1);
-
         while (count < Gray_MAX)
         {
             Gray_toPos(&pos, &count);
             Motor_PosPIDControl(pos);
         }
+
+        // 分叉口，仅计数一次
+        while (count > Gray_MAX - 2)
+        {
+            Gray_toPos(&pos, &count);
+            Motor_PosPIDControl(pos);
+        }
+        L--;
+
+        HAL_Delay(80 - 1);
     }
 
     // 超声波检查
@@ -99,7 +94,7 @@ void item1(void)
         i++;
         if (i > 196)
         {
-            usd_right = 60.0f;
+            usd_right = 90.0f;
             Motor_LeftSpeed(0.0f);
             Motor_RightSpeed(0.0f);
         }

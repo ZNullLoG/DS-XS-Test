@@ -12,8 +12,8 @@ static inline void start(void)
     uint64_t time = 0;
     PID_t pid_motor_left, pid_motor_right; // 电机PID
 
-    PID_Init(&pid_motor_left, 0.12f, 0.0f, 0.5f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
-    PID_Init(&pid_motor_right, 0.12f, 0.0f, 0.5f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_left, 0.11f, 0.0f, 0.45f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_right, 0.11f, 0.0f, 0.45f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
 
     // 初始化
     UsInit();

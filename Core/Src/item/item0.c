@@ -50,14 +50,14 @@ void item0(void)
     while (P > 2)
     {
         // 分叉口，仅计数一次
-        P -= 2;
         while (count > Gray_MAX - 2)
         {
             Gray_toPos(&pos, &count);
             Motor_PosPIDControl(pos);
         }
+        P -= 2;
 
-        HAL_Delay(200 - 1);
+        HAL_Delay(80 - 1);
 
         while (count < Gray_MAX)
         {
