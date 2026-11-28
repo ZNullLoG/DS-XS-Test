@@ -93,7 +93,7 @@ void item1(void)
     {
         UsDelay(160);
         i++;
-        if (i > 196)
+        if (i == 63)
         {
             usd_right = 170.0f;
             Motor_LeftSpeed(0.0f);
