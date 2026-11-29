@@ -6,6 +6,8 @@
 #include "bkp_data.h"
 #include "motor_path_find.h"
 
+static BackupData_t data;
+
 static inline void start(void)
 {
     uint8_t i;
@@ -18,7 +20,6 @@ static inline void start(void)
     uint8_t count = 0;
 
     PID_t pid_motor_left, pid_motor_right; // 电机PID
-    BackupData_t data;
 
     PID_Init(&pid_motor_left, 0.11f, 0.0f, 0.45f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
     PID_Init(&pid_motor_right, 0.11f, 0.0f, 0.45f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
@@ -41,20 +42,13 @@ static inline void start(void)
         OLED_Refresh();
     }
     OLED_Clear();
-
-    if (bkp_ok)
-        OLED_ShowString(16, 48, "OK!");
-    else
-    {
-        OLED_ShowString(16, 48, "[K1]");
-        mode = 1;
-    }
-
     OLED_Refresh();
 
-    while (!(Key_Scan() & KEY0_Scan))
-    {
-    }
+    if (bkp_ok)
+        OLED_ShowString(16, 48, "[K1]");
+    else
+        OLED_ShowString(16, 48, "OK!");
+    OLED_Refresh();
 
     // Test
     key = Key_Scan();
