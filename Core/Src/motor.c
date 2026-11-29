@@ -1,13 +1,10 @@
 #include "motor.h"
 
-static float speed_ratio = 1.0f; // 电机配速比例: 右电机:左电机
+static BackupData_t *speed_pwm; // 电机速度-PWM表
+static uint8_t reset = 0;       // reset模式
 
-float Motor_Init(void)
+void Motor_Init(BackupData_t *array)
 {
-    int32_t left_count;
-    int32_t right_count;
-    uint8_t i;
-
     // 启动PWM
     HAL_TIM_PWM_Start(&PWM_Motor, TIM_CHANNEL_1);
     HAL_TIM_PWM_Start(&PWM_Motor, TIM_CHANNEL_2);
@@ -26,55 +23,101 @@ float Motor_Init(void)
     HAL_TIM_Base_Start(&Encoder_ML);
     HAL_TIM_Base_Start(&Encoder_MR);
 
+    speed_pwm = array;
+}
+
+void Motor_Reset(void)
+{
+    int32_t left_count;
+    int32_t right_count;
+    int32_t left_count_max;
+    int32_t right_count_max;
+    uint8_t i;
+
+    reset = 1;
+
     // 对齐转速
-    for (i = 0; /*i < 1*/ 0; i++)
+    for (i = 255; i != 0; i--)
     {
         Motor_Left_Forward();
         Motor_Right_Forward();
-        Motor_LeftSpeed(0.52f);
-        Motor_RightSpeed(0.52f);
-        HAL_Delay(300 - 1);
+        Motor_LeftSpeed((float)i / 255);
+        Motor_RightSpeed((float)i / 255);
+        HAL_Delay(30 - 1);
+
+        if (i == 255)
+        {
+            HAL_Delay(2000 - 1);
+        }
 
         // 定时器计数器复位
         __HAL_TIM_SET_COUNTER(&Encoder_ML, 32768);
         __HAL_TIM_SET_COUNTER(&Encoder_MR, 32768);
 
         // 对齐转速
-        HAL_Delay(3000 - 1);
+        HAL_Delay(200 - 1);
         left_count = Motor_GetLeftEncoder();
         right_count = Motor_GetRightEncoder();
 
-        // 停止电机
-        Motor_LeftSpeed(0.0f);
-        Motor_RightSpeed(0.0f);
-
-        if (left_count == 0 || right_count == 0)
+        if (i == 255)
         {
-            Error_Handler();
-            return 0.0f;
+            left_count_max = left_count;
+            right_count_max = right_count;
         }
 
-        if (left_count < 0)
-            left_count = -left_count;
-        if (right_count < 0)
-            right_count = -right_count;
-
-        speed_ratio *= (float)left_count / (float)right_count;
+        speed_pwm->motor_speed_L[i] = (float)left_count / left_count_max;
+        speed_pwm->motor_speed_R[i] = (float)right_count / right_count_max;
+        speed_pwm->motor_pwm_L[i] = MOTOR_PWM_MAX * ((float)i / 255);
+        speed_pwm->motor_pwm_R[i] = MOTOR_PWM_MAX * ((float)i / 255);
     }
 
-    speed_ratio = 0.91f; // 正式版固定
+    reset = 0;
+    // 停止电机
+    Motor_LeftSpeed(0.0f);
+    Motor_RightSpeed(0.0f);
+}
 
-    return speed_ratio;
+// 速度->PWM 二分查表
+// 256宽
+uint16_t lut_search(float speed, float *speed_data, uint16_t *pwm_data)
+{
+    uint8_t lo = 0;
+    uint8_t hi = 255;
+    uint8_t mid;
+
+    // Boundary check: if speed is less than the minimum, return the first PWM value
+    if (speed <= speed_data[0])
+        return pwm_data[0];
+    // Boundary check: if speed is greater than the maximum, return the last PWM value
+    if (speed >= speed_data[255])
+        return pwm_data[255];
+
+    while (hi - lo > 1)
+    {
+        if (speed_data[mid] <= speed)
+            lo = mid;
+        else
+            hi = mid;
+    }
+
+    if ((speed - speed_data[lo]) <= (speed_data[hi] - speed))
+        return pwm_data[lo];
+    else
+        return pwm_data[hi];
 }
 
 void Motor_LeftSpeed(float speed)
 {
     uint16_t s;
 
-    if (speed < MOTOR_MIN)
+    if (speed < MOTOR_MIN && !reset)
         s = 0;
-    else
+    else if (reset)
         s = speed * MOTOR_PWM_MAX;
+    else
+    {
+        s = lut_search(speed, speed_pwm->motor_speed_L, speed_pwm->motor_pwm_L);
+    }
 
     if (s > MOTOR_PWM_MAX)
         s = MOTOR_PWM_MAX;
@@ -87,10 +130,14 @@ void Motor_RightSpeed(float speed)
 {
     uint16_t s;
 
-    if (speed < MOTOR_MIN)
+    if (speed < MOTOR_MIN && !reset)
         s = 0;
+    else if (reset)
+        s = speed * MOTOR_PWM_MAX;
     else
-        s = speed * speed_ratio * MOTOR_PWM_MAX;
+    {
+        s = lut_search(speed, speed_pwm->motor_speed_R, speed_pwm->motor_pwm_R);
+    }
 
     if (s > MOTOR_PWM_MAX)
         s = MOTOR_PWM_MAX;

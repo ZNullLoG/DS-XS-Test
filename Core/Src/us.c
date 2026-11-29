@@ -1,7 +1,7 @@
 #include "main.h"
 #include "us.h"
 
-uint32_t cycles_per_us; // 1us 对应的内核周期数
+static uint32_t cycles_per_us; // 1us 对应的内核周期数
 
 void Us_Init(void)
 {

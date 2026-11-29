@@ -1,18 +1,24 @@
 #include "main.h"
 #include "menu.h"
-#include "PID.h"
-#include "motor_path_find.h"
-#include "ultrasonic_distance.h"
 #include "us.h"
+#include "PID.h"
+#include "ultrasonic_distance.h"
+#include "bkp_data.h"
+#include "motor_path_find.h"
 
 static inline void start(void)
 {
     uint8_t i;
+    uint8_t bkp_ok;
     uint8_t key = 0;
     uint8_t mode = 0;
     uint64_t time = 0;
     float len;
+    float speedL = 0.0f, speedR = 0.0f, pos = 0.0f;
+    uint8_t count = 0;
+
     PID_t pid_motor_left, pid_motor_right; // 电机PID
+    BackupData_t data;
 
     PID_Init(&pid_motor_left, 0.11f, 0.0f, 0.45f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
     PID_Init(&pid_motor_right, 0.11f, 0.0f, 0.45f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
@@ -21,6 +27,9 @@ static inline void start(void)
     Us_Init();
     OLED_Init();
     USD_Init();
+    BKPSRAM_Init(&data);
+    Motor_Init(&data);
+    Motor_PathFind_Init(&pid_motor_left, &pid_motor_right);
 
     // 等待初始化电机
     while (!(Key_Scan() & KEY_WKUP_Scan))
@@ -33,13 +42,12 @@ static inline void start(void)
     OLED_Clear();
     OLED_Refresh();
 
-    HAL_Delay(2000);
-    OLED_ShowNum(16, 48, Motor_Init() * 1000, 4);
-    Motor_PathFind_Init(&pid_motor_left, &pid_motor_right);
+    if (bkp_ok)
+        OLED_ShowString(16, 48, "OK!");
+    else
+        OLED_ShowString(16, 48, "[K0]");
 
     // Test
-    float speedL = 0.0f, speedR = 0.0f, pos = 0.0f;
-    uint8_t count = 0;
     key = Key_Scan();
     while (!(key & KEY_WKUP_Scan))
     {
@@ -68,8 +76,8 @@ static inline void start(void)
         }
         else
         {
-            speedL = MOTOR_TURN_L;
-            speedR = MOTOR_TURN_R;
+            speedL = MOTOR_TURN;
+            speedR = MOTOR_TURN;
         }
 
         Motor_LeftSpeed(speedL);

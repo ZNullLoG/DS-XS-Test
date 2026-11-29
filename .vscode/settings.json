@@ -1,5 +1,6 @@
 {
     "cSpell.words": [
+        "BKPSRAM",
         "CYCCNT",
         "CYCCNTENA",
         "DEMCR",
@@ -12,6 +13,7 @@
         "TRCENA",
         "USDL",
         "USDR",
+        "VBAT",
         "WKUP"
     ],
     "C_Cpp.default.compilerPath": ""

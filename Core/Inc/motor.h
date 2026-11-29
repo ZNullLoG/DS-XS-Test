@@ -2,6 +2,7 @@
 #define __MOTOR_H
 
 #include "main.h"
+#include "bkp_data.h"
 
 extern TIM_HandleTypeDef htim2;
 extern TIM_HandleTypeDef htim4;
@@ -35,8 +36,12 @@ extern TIM_HandleTypeDef htim9;
     HAL_GPIO_TogglePin(MR_Out2_GPIO_Port, MR_Out2_Pin)
 
 // 电机初始化
-// return 左电机:右电机矫正配速比
-float Motor_Init(void);
+void Motor_Init(BackupData_t *array);
+
+// 刷新 速度-pwm表
+// 需要 2min 耗时
+// 小心电机
+void Motor_Reset(void);
 
 // 设置左电机速度
 // speed 速度 0.0-1.0

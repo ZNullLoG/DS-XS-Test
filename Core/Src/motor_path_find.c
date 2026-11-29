@@ -44,7 +44,7 @@ void Motor_FixLenControl(float len)
     Motor_LeftSpeed(MOTOR_MIN);
     Motor_RightSpeed(MOTOR_MIN);
 
-    while (left_len < len_abs && right_len < len_abs)
+    while (left_len < len_abs || right_len < len_abs)
     {
         enc = Motor_GetLeftRad();
         left_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_LEN;
@@ -126,8 +126,8 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
         {
             /*
             // 此处不使用PID，如有需要，可进行优化
-            Motor_LeftSpeed((MOTOR_TURN_L - MOTOR_MIN) * pos * pos + MOTOR_MIN);
-            Motor_RightSpeed((MOTOR_TURN_R - MOTOR_MIN) * pos * pos + MOTOR_MIN);
+            Motor_LeftSpeed((MOTOR_TURN - MOTOR_MIN) * pos * pos + MOTOR_MIN);
+            Motor_RightSpeed((MOTOR_TURN - MOTOR_MIN) * pos * pos + MOTOR_MIN);
             */
 
             if (pos > 0)
@@ -170,8 +170,8 @@ void Motor_Turn_left(void)
     Motor_Left_Backward();
     Motor_Right_Forward();
 
-    Motor_LeftSpeed(MOTOR_TURN_L * MOTOR_TURN_F_L + MOTOR_MIN); // 注意调整（摩擦系数）
-    Motor_RightSpeed(MOTOR_TURN_R);
+    Motor_LeftSpeed(MOTOR_TURN * MOTOR_TURN_F + MOTOR_MIN); // 注意调整（摩擦系数）
+    Motor_RightSpeed(MOTOR_TURN);
 }
 
 void Motor_Turn_right(void)
@@ -179,8 +179,8 @@ void Motor_Turn_right(void)
     Motor_Left_Forward();
     Motor_Right_Backward();
 
-    Motor_RightSpeed(MOTOR_TURN_R * MOTOR_TURN_F_R + MOTOR_MIN); // 注意调整（摩擦系数）
-    Motor_LeftSpeed(MOTOR_TURN_L);
+    Motor_RightSpeed(MOTOR_TURN * MOTOR_TURN_F + MOTOR_MIN); // 注意调整（摩擦系数）
+    Motor_LeftSpeed(MOTOR_TURN);
 }
 
 void Motor_Stop(void)
