@@ -60,10 +60,11 @@ void Error_Handler(void);
 
 /* Private defines -----------------------------------------------------------*/
 #define I2C_OLED hi2c1
-#define Encoder_MR htim2
 #define Echo_USD htim1
-#define PWM_Motor htim9
 #define Encoder_ML htim4
+#define PWM_Motor htim9
+#define Encoder_MR htim2
+#define Test huart2
 #define Key1_Pin GPIO_PIN_3
 #define Key1_GPIO_Port GPIOE
 #define Key0_Pin GPIO_PIN_4

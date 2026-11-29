@@ -6,6 +6,7 @@
         "DEMCR",
         "GPIO",
         "htim",
+        "huart",
         "OLED",
         "Posi",
         "SCLK",

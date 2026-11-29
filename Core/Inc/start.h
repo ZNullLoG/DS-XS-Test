@@ -8,12 +8,14 @@
 
 static BackupData_t data;
 
+extern UART_HandleTypeDef huart2;
+
 static inline void start(void)
 {
     uint8_t i;
     uint8_t bkp_ok;
     uint8_t key = 0;
-    uint8_t mode = 0;
+    uint8_t mode = 1; // 0: 循迹测试 1: 发送数据 2: 等待接收数据
     uint64_t time = 0;
     float len;
     float speedL = 0.0f, speedR = 0.0f, pos = 0.0f;
@@ -54,14 +56,19 @@ static inline void start(void)
     key = Key_Scan();
     while (!(key & KEY_WKUP_Scan))
     {
+        // 循迹
         if (key == KEY0_Scan)
         {
+            BKPSRAM_Save();
             Motor_Forward();
             mode = 0;
         }
+        // 校准
         else if (key == KEY1_Scan)
         {
             Motor_Forward();
+            Motor_Reset();
+            BKPSRAM_Save();
             mode = 1;
         }
 
@@ -76,16 +83,20 @@ static inline void start(void)
         {
             speedL = MOTOR_BASE + PID(&pid_motor_left, pos, 0);
             speedR = MOTOR_BASE + PID(&pid_motor_right, -pos, 0);
+            Motor_LeftSpeed(speedL);
+            Motor_RightSpeed(speedR);
         }
         else
         {
-            Motor_Reset();
-            BKPSRAM_Save();
-            mode = 0;
-        }
+            if (mode == 1)
+            {
+                HAL_UART_Transmit(&Test, (uint8_t *)&data, sizeof(BackupData_t), 300 - 1);
+                mode = 2;
+            }
 
-        Motor_LeftSpeed(speedL);
-        Motor_RightSpeed(speedR);
+            if (HAL_UART_Receive(&Test, (uint8_t *)&data, sizeof(BackupData_t), 300) == HAL_OK)
+                HAL_UART_Transmit(&Test, (uint8_t *)&data, sizeof(BackupData_t), 300);
+        }
 
         OLED_ShowNum(64, 48, (uint16_t)(Us_Get() - time), 4);
 

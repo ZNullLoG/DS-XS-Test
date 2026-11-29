@@ -30,8 +30,8 @@ void Motor_Reset(void)
 {
     int32_t left_count;
     int32_t right_count;
-    int32_t left_count_max;
-    int32_t right_count_max;
+    int32_t left_count_max = 0;
+    int32_t right_count_max = 0;
     uint8_t i;
 
     reset = 1;
@@ -41,8 +41,8 @@ void Motor_Reset(void)
     {
         Motor_Left_Forward();
         Motor_Right_Forward();
-        Motor_LeftSpeed((float)i / 127);
-        Motor_RightSpeed((float)i / 127);
+        Motor_LeftSpeed((float)i / 196);  // 此处限制最大速度为66.7%
+        Motor_RightSpeed((float)i / 196); // 此处限制最大速度为66.7%
         HAL_Delay(60 - 1);
 
         if (i == 127)
@@ -55,20 +55,22 @@ void Motor_Reset(void)
         __HAL_TIM_SET_COUNTER(&Encoder_MR, 32768);
 
         // 对齐转速
-        HAL_Delay(200 - 1);
+        HAL_Delay(1200 - 1);
         left_count = Motor_GetLeftEncoder();
         right_count = Motor_GetRightEncoder();
 
-        if (i == 127)
+        if (i >= 119)
         {
-            left_count_max = left_count;
-            right_count_max = right_count;
+            if (left_count > left_count_max)
+                left_count_max = left_count;
+            if (right_count > right_count_max)
+                right_count_max = right_count;
         }
 
         speed_pwm->motor_speed_L[i] = (float)left_count / left_count_max;
         speed_pwm->motor_speed_R[i] = (float)right_count / right_count_max;
-        speed_pwm->motor_pwm_L[i] = MOTOR_PWM_MAX * ((float)i / 127);
-        speed_pwm->motor_pwm_R[i] = MOTOR_PWM_MAX * ((float)i / 127);
+        speed_pwm->motor_pwm_L[i] = MOTOR_PWM_MAX * ((float)i / 196); // 此处限制最大速度为66.7%
+        speed_pwm->motor_pwm_R[i] = MOTOR_PWM_MAX * ((float)i / 196); // 此处限制最大速度为66.7%
     }
     speed_pwm->motor_speed_L[0] = 0.0f;
     speed_pwm->motor_pwm_L[0] = 0;
