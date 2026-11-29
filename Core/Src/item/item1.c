@@ -90,9 +90,10 @@ void item1(void)
     USD_Start();
 
     i = 0;
-    while (usd_right == -1.0f && i < 64)
+    while (usd_right == -1.0f)
     {
         UsDelay(160);
+
         i++;
         if (i == 63)
             usd_right = 170.0f;
