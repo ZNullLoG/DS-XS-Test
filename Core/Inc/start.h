@@ -28,6 +28,7 @@ static inline void start(void)
     OLED_Init();
     USD_Init();
     BKPSRAM_Init(&data);
+    bkp_ok = BKPSRAM_Load();
     Motor_Init(&data);
     Motor_PathFind_Init(&pid_motor_left, &pid_motor_right);
 
@@ -40,12 +41,20 @@ static inline void start(void)
         OLED_Refresh();
     }
     OLED_Clear();
-    OLED_Refresh();
 
     if (bkp_ok)
         OLED_ShowString(16, 48, "OK!");
     else
-        OLED_ShowString(16, 48, "[K0]");
+    {
+        OLED_ShowString(16, 48, "[K1]");
+        mode = 1;
+    }
+
+    OLED_Refresh();
+
+    while (!(Key_Scan() & KEY0_Scan))
+    {
+    }
 
     // Test
     key = Key_Scan();
@@ -58,7 +67,7 @@ static inline void start(void)
         }
         else if (key == KEY1_Scan)
         {
-            Motor_Turn_left();
+            Motor_Forward();
             mode = 1;
         }
 
@@ -76,8 +85,9 @@ static inline void start(void)
         }
         else
         {
-            speedL = MOTOR_TURN;
-            speedR = MOTOR_TURN;
+            Motor_Reset();
+            BKPSRAM_Save();
+            mode = 0;
         }
 
         Motor_LeftSpeed(speedL);

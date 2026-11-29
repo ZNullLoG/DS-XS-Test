@@ -37,15 +37,15 @@ void Motor_Reset(void)
     reset = 1;
 
     // 对齐转速
-    for (i = 255; i != 0; i--)
+    for (i = 127; i != 0; i--)
     {
         Motor_Left_Forward();
         Motor_Right_Forward();
-        Motor_LeftSpeed((float)i / 255);
-        Motor_RightSpeed((float)i / 255);
-        HAL_Delay(30 - 1);
+        Motor_LeftSpeed((float)i / 127);
+        Motor_RightSpeed((float)i / 127);
+        HAL_Delay(60 - 1);
 
-        if (i == 255)
+        if (i == 127)
         {
             HAL_Delay(2000 - 1);
         }
@@ -59,7 +59,7 @@ void Motor_Reset(void)
         left_count = Motor_GetLeftEncoder();
         right_count = Motor_GetRightEncoder();
 
-        if (i == 255)
+        if (i == 127)
         {
             left_count_max = left_count;
             right_count_max = right_count;
@@ -67,9 +67,13 @@ void Motor_Reset(void)
 
         speed_pwm->motor_speed_L[i] = (float)left_count / left_count_max;
         speed_pwm->motor_speed_R[i] = (float)right_count / right_count_max;
-        speed_pwm->motor_pwm_L[i] = MOTOR_PWM_MAX * ((float)i / 255);
-        speed_pwm->motor_pwm_R[i] = MOTOR_PWM_MAX * ((float)i / 255);
+        speed_pwm->motor_pwm_L[i] = MOTOR_PWM_MAX * ((float)i / 127);
+        speed_pwm->motor_pwm_R[i] = MOTOR_PWM_MAX * ((float)i / 127);
     }
+    speed_pwm->motor_speed_L[0] = 0.0f;
+    speed_pwm->motor_pwm_L[0] = 0;
+    speed_pwm->motor_speed_R[0] = 0.0f;
+    speed_pwm->motor_pwm_R[0] = 0;
 
     reset = 0;
     // 停止电机
@@ -78,32 +82,31 @@ void Motor_Reset(void)
 }
 
 // 速度->PWM 二分查表
-// 256宽
+// 128宽
+// 256.5位精度输出(平均值)
 uint16_t lut_search(float speed, float *speed_data, uint16_t *pwm_data)
 {
     uint8_t lo = 0;
-    uint8_t hi = 255;
+    uint8_t hi = 127;
     uint8_t mid;
+    float t;
 
-    // Boundary check: if speed is less than the minimum, return the first PWM value
     if (speed <= speed_data[0])
         return pwm_data[0];
-    // Boundary check: if speed is greater than the maximum, return the last PWM value
-    if (speed >= speed_data[255])
-        return pwm_data[255];
+    if (speed >= speed_data[127])
+        return pwm_data[127];
 
     while (hi - lo > 1)
     {
+        mid = (lo + hi) >> 1;
         if (speed_data[mid] <= speed)
             lo = mid;
         else
             hi = mid;
     }
 
-    if ((speed - speed_data[lo]) <= (speed_data[hi] - speed))
-        return pwm_data[lo];
-    else
-        return pwm_data[hi];
+    t = (speed - speed_data[lo]) / (speed_data[hi] - speed_data[lo]);
+    return (uint16_t)(pwm_data[lo] + t * ((float)pwm_data[hi] - (float)pwm_data[lo]) + 0.5f);
 }
 
 void Motor_LeftSpeed(float speed)

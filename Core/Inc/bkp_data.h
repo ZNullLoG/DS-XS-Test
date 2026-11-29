@@ -9,10 +9,10 @@
 typedef struct
 {
     uint32_t ok;
-    uint16_t motor_pwm_L[256];
-    float motor_speed_L[256];
-    uint16_t motor_pwm_R[256];
-    float motor_speed_R[256];
+    uint16_t motor_pwm_L[128];
+    float motor_speed_L[128];
+    uint16_t motor_pwm_R[128];
+    float motor_speed_R[128];
 } BackupData_t;
 
 // 初始化片内备份区
