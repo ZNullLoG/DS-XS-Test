@@ -135,9 +135,9 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
             else if (pos < 0)
                 Motor_Turn_left();
 
-            HAL_Delay(2 - 1);
+            HAL_Delay(20 - 1);
             Motor_Stop();
-            HAL_Delay(5 - 1);
+            HAL_Delay(15 - 1);
 
             Gray_toPos(&pos, &count);
         }
@@ -170,7 +170,7 @@ void Motor_Turn_left(void)
     Motor_Left_Backward();
     Motor_Right_Forward();
 
-    Motor_LeftSpeed(MOTOR_TURN_L * MOTOR_TURN_F_L + MOTOR_MIN); // 注意调整（摩擦系数）
+    Motor_LeftSpeed((MOTOR_TURN_L - MOTOR_MIN) * MOTOR_TURN_F_L + MOTOR_MIN); // 注意调整（摩擦系数）
     Motor_RightSpeed(MOTOR_TURN_R);
 }
 
@@ -179,7 +179,7 @@ void Motor_Turn_right(void)
     Motor_Left_Forward();
     Motor_Right_Backward();
 
-    Motor_RightSpeed(MOTOR_TURN_R * MOTOR_TURN_F_R + MOTOR_MIN); // 注意调整（摩擦系数）
+    Motor_RightSpeed((MOTOR_TURN_R - MOTOR_MIN) * MOTOR_TURN_F_R + MOTOR_MIN); // 注意调整（摩擦系数）
     Motor_LeftSpeed(MOTOR_TURN_L);
 }
 
