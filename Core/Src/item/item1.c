@@ -84,7 +84,6 @@ void item1(void)
     else
         P = 0;
     */
-    Motor_FixLenControl(MOTOR_GRAY_SPACING); // 由于车辆滑动，后续转弯时的偏移提前114514line
     Motor_Stop();
     USD_R(&usd_right);
     USD_Start();
@@ -107,11 +106,11 @@ void item1(void)
     // 转向
     if (P == 2)
     {
-        Motor_TurnControl(1, 0);
+        Motor_TurnControl(1, 1);
     }
     else if (P == 1)
     {
-        Motor_TurnControl(-1, 0);
+        Motor_TurnControl(-1, 1);
     }
 
     // 前进直到离开红线

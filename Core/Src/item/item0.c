@@ -66,6 +66,8 @@ void item0(void)
         }
     };
 
+    Motor_Stop();
+
     // 转向
     if (P == 2)
     {
@@ -113,6 +115,8 @@ void item0(void)
     {
         Gray_toPos(&pos, &count);
     }
+
+    Motor_Stop();
 
     // 回退修正
     Motor_Forward();

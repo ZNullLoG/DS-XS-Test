@@ -52,11 +52,13 @@ void Motor_FixLenControl(float len)
         right_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_LEN;
 
         // 计算输出
-        Motor_LeftSpeed(MOTOR_BASE * (1.0f - left_len / len_abs) + MOTOR_MIN);
-        Motor_RightSpeed(MOTOR_BASE * (1.0f - right_len / len_abs) + MOTOR_MIN);
+        Motor_LeftSpeed((MOTOR_BASE - MOTOR_MIN) * (1.0f - left_len / len_abs) + MOTOR_MIN);
+        Motor_RightSpeed((MOTOR_BASE - MOTOR_MIN) * (1.0f - right_len / len_abs) + MOTOR_MIN);
     }
 
-    Motor_Stop();
+    Motor_LeftSpeed(0.0f);
+    Motor_RightSpeed(0.0f);
+
     if (len < 0.0f)
     {
         Motor_Left_Toggle();
@@ -149,6 +151,9 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
             Motor_FixLenControl(CAR_SPACING);
         }
     }
+
+    Motor_LeftSpeed(0.0f);
+    Motor_RightSpeed(0.0f);
 }
 
 void Motor_Forward(void)
@@ -185,6 +190,40 @@ void Motor_Turn_right(void)
 
 void Motor_Stop(void)
 {
+    int16_t left_out, right_out;
+
+    // 定时器计数器复位
+    __HAL_TIM_SET_COUNTER(&Encoder_ML, 32768);
+    __HAL_TIM_SET_COUNTER(&Encoder_MR, 32768);
+
     Motor_LeftSpeed(0.0f);
     Motor_RightSpeed(0.0f);
+
+    Motor_Left_Toggle();
+    Motor_Right_Toggle();
+
+    HAL_Delay(800 - 1);
+
+    left_out = Motor_GetLeftEncoder();
+    right_out = Motor_GetRightEncoder();
+
+    while (left_out > 0 && right_out > 0)
+    {
+        left_out += Motor_GetLeftEncoder();
+        right_out += Motor_GetRightEncoder();
+
+        // 计算输出
+        Motor_LeftSpeed((MOTOR_BASE - MOTOR_MIN) * (left_out / 1024) + MOTOR_MIN + 0.027f);
+        Motor_RightSpeed((MOTOR_BASE - MOTOR_MIN) * (right_out / 1024) + MOTOR_MIN);
+
+        HAL_Delay(30 - 1);
+
+        Motor_LeftSpeed(0.0f);
+        Motor_RightSpeed(0.0f);
+
+        HAL_Delay(20 - 1);
+    }
+
+    Motor_Left_Toggle();
+    Motor_Right_Toggle();
 }

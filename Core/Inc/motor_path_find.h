@@ -54,6 +54,7 @@ void Motor_Turn_left(void);
 void Motor_Turn_right(void);
 
 // 电机停止
+// 自动回退
 // 会保持原方向
 void Motor_Stop(void);
 

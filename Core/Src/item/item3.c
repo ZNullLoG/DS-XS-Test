@@ -83,6 +83,8 @@ void item3(void)
         Motor_PosPIDControl(pos);
     }
 
+    Motor_Stop();
+
     // 转向
     if (P_end >= P_start)
         dir = (P_start & 0x01) ? 1 : -1;
@@ -122,6 +124,8 @@ void item3(void)
             }
         }
     }
+
+    Motor_Stop();
 
     // 转向进入目标车位
     if (P_end >= P_start)
