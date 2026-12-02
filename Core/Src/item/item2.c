@@ -7,11 +7,11 @@
 
 void item2(void)
 {
-    uint8_t P = 1;     // 车位信息：0：右车位(已测)存在 1：第1行右车位(待测)不存在 2：第2行右车位(待测)不存在
-    float pos;         // 质心偏移量
-    uint8_t count = 0; // 探头计数值
-    uint8_t i;         // 用于循环
-    // float usd_left;    // 超声波左测距
+    uint8_t P = 0;           // 车位信息：1左，2右
+    float pos;               // 质心偏移量
+    uint8_t count = 0;       // 探头计数值
+    uint8_t i;               // 用于循环
+    float usd_left;          // 超声波左测距
     float usd_right = -1.0f; // 超声波右测距
 
     OLED_ShowString(16, 48, "Auto /////");
@@ -21,7 +21,7 @@ void item2(void)
     HAL_Delay(6000 - 1); // 延时启动
     LED2_OFF();
 
-    while (P > 0)
+    while (P == 0)
     {
         // 主道行驶
         Motor_Forward();
@@ -35,6 +35,7 @@ void item2(void)
         // 分叉口，超声波检查
         Motor_FixLenControl(MOTOR_GRAY_SPACING);
         Motor_Stop();
+        USD_L(&usd_left);
         USD_R(&usd_right);
         USD_Start();
 
@@ -47,28 +48,30 @@ void item2(void)
             if (i == 63)
                 usd_right = 170.0f;
         }
+        while (usd_left == -1.0f && usd_right < 60.0f) // 如果右侧有车位，左侧不检查
+        {
+            UsDelay(160);
+
+            i++;
+            if (i == 64)
+                usd_left = 170.0f;
+        }
 
         if (usd_right >= 60.0f)
-            P = 0;
-        else
-            P++;
-
-        if (P == 4)
-        {
-            Motor_Forward();
-            while (count < Gray_MAX)
-            {
-                Gray_toPos(&pos, &count);
-                Motor_PosPIDControl(pos);
-            }
-
-            Motor_TurnControl(2, 1);
+            P = 2;
+        else if (usd_left >= 60.0f)
             P = 1;
-        }
     }
 
     // 转向
-    Motor_TurnControl(1, 0);
+    if (P == 2)
+    {
+        Motor_TurnControl(1, 0);
+    }
+    else if (P == 1)
+    {
+        Motor_TurnControl(-1, 0);
+    }
 
     // 前进直到离开红线
     i = 0;
