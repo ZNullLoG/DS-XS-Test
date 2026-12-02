@@ -85,9 +85,9 @@ void item3(void)
 
     // 转向
     if (P_end >= P_start)
-        dir = (P_start & 0x01) ? 1 : -1;
-    else
         dir = (P_start & 0x01) ? -1 : 1;
+    else
+        dir = (P_start & 0x01) ? 1 : -1;
 
     Motor_TurnControl(dir, 1);
 
@@ -125,9 +125,9 @@ void item3(void)
 
     // 转向进入目标车位
     if (P_end >= P_start)
-        dir = (P_end & 0x01) ? -1 : 1;
-    else
         dir = (P_end & 0x01) ? 1 : -1;
+    else
+        dir = (P_end & 0x01) ? -1 : 1;
     Motor_TurnControl(dir, (L != 0) ? 1 : 0);
 
     // 前进直到离开红线
