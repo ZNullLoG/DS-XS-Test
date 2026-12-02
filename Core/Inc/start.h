@@ -12,10 +12,10 @@ static inline void start(void)
     uint8_t mode = 0;
     uint64_t time = 0;
     float len;
-    PID_t pid_motor_left, pid_motor_right; // 电机PID
+    PID_t pid_motor_left, pid_motor_right;
 
-    PID_Init(&pid_motor_left, 0.11f, 0.0f, 0.45f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
-    PID_Init(&pid_motor_right, 0.11f, 0.0f, 0.45f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_left, 0.15f, 0.0f, 0.6f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_right, 0.15f, 0.0f, 0.6f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
 
     // 初始化
     Us_Init();

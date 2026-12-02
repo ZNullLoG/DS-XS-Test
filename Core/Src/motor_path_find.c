@@ -44,7 +44,7 @@ void Motor_FixLenControl(float len)
     Motor_LeftSpeed(MOTOR_MIN);
     Motor_RightSpeed(MOTOR_MIN);
 
-    while (left_len < len_abs && right_len < len_abs)
+    while (left_len < len_abs || right_len < len_abs)
     {
         enc = Motor_GetLeftRad();
         left_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_LEN;
@@ -52,8 +52,8 @@ void Motor_FixLenControl(float len)
         right_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_LEN;
 
         // 计算输出
-        Motor_LeftSpeed(MOTOR_BASE * (1.0f - left_len / len_abs) + MOTOR_MIN);
-        Motor_RightSpeed(MOTOR_BASE * (1.0f - right_len / len_abs) + MOTOR_MIN);
+        Motor_LeftSpeed((MOTOR_BASE - MOTOR_MIN) * (1.0f - left_len / len_abs) + MOTOR_MIN);
+        Motor_RightSpeed((MOTOR_BASE - MOTOR_MIN) * (1.0f - right_len / len_abs) + MOTOR_MIN);
     }
 
     Motor_Stop();
@@ -135,9 +135,9 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
             else if (pos < 0)
                 Motor_Turn_left();
 
-            HAL_Delay(20 - 1);
-            Motor_Stop();
             HAL_Delay(15 - 1);
+            Motor_Stop();
+            HAL_Delay(10 - 1);
 
             Gray_toPos(&pos, &count);
         }

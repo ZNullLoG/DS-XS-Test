@@ -7,6 +7,7 @@ void item0(void)
 {
     uint8_t P = 0;            // 位置参数，范围 0~6, 单数左，双数右
     float pos;                // 质心偏移量
+    float pos_old = 0.0f;     // 上次质心偏移量
     uint8_t count = 0;        // 探头计数值
     uint8_t key = Key_Scan(); // 按键值
     uint8_t i;                // 用于循环
@@ -109,32 +110,36 @@ void item0(void)
     Motor_FixLenControl(CAR_SPACING + 5); // 后退一个车长
     Gray_toPos(&pos, &count);
     Motor_PosPIDControl(0.0f);
-    while (count < Gray_MAX - 2)
+    while (count < Gray_MAX - 1)
     {
         Gray_toPos(&pos, &count);
+        Motor_PosPIDControl((pos - pos_old) * pos * 8.0f); // 只稳定偏移量
+        pos_old = pos;
     }
 
     // 回退修正
+    /*
     Motor_Forward();
     Motor_FixLenControl(MOTOR_GRAY_SPACING);
-    while ((pos > 0.0f ? pos : -pos) > 0.25f)
+    while ((pos > 0.0f ? pos : -pos) > 0.125f)
     {
         if (pos > 0)
             Motor_Turn_right();
         else if (pos < 0)
             Motor_Turn_left();
 
-        HAL_Delay(2 - 1);
+        HAL_Delay(15 - 1);
         Motor_Stop();
-        HAL_Delay(5 - 1);
+        HAL_Delay(10 - 1);
 
         Gray_toPos(&pos, &count);
     }
+    */
 
     // 转向
     if (P == 2)
     {
-        Motor_TurnControl(-2, 0); // 特性
+        Motor_TurnControl(-1, 0);
     }
     else if (P == 1)
     {
