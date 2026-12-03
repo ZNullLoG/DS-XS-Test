@@ -111,7 +111,7 @@ void item0(void)
     while (count < Gray_MAX - 1)
     {
         Gray_toPos(&pos, &count);
-        Motor_PosPIDControl(pos);
+        Motor_PosPIDControl(-pos);
     }
 
     // 回退修正
