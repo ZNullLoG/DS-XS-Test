@@ -48,6 +48,7 @@ void item2(void)
             if (i == 63)
                 usd_right = 170.0f;
         }
+        i = 0;
         while (usd_left == -1.0f && usd_right < 60.0f) // 如果右侧有车位，左侧不检查
         {
             UsDelay(160);
