@@ -34,6 +34,14 @@ extern TIM_HandleTypeDef htim9;
     HAL_GPIO_TogglePin(MR_Out1_GPIO_Port, MR_Out1_Pin); \
     HAL_GPIO_TogglePin(MR_Out2_GPIO_Port, MR_Out2_Pin)
 
+// 电机急停
+#define Motor_Left_Stop()                                            \
+    HAL_GPIO_WritePin(ML_Out1_GPIO_Port, ML_Out1_Pin, GPIO_PIN_SET); \
+    HAL_GPIO_WritePin(ML_Out2_GPIO_Port, ML_Out2_Pin, GPIO_PIN_SET);
+#define Motor_Right_Stop()                                           \
+    HAL_GPIO_WritePin(MR_Out1_GPIO_Port, MR_Out1_Pin, GPIO_PIN_SET); \
+    HAL_GPIO_WritePin(MR_Out2_GPIO_Port, MR_Out2_Pin, GPIO_PIN_SET);
+
 // 电机初始化
 // return 左电机:右电机矫正配速比
 float Motor_Init(void);

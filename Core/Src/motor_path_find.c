@@ -9,7 +9,9 @@ void Motor_PathFind_Init(PID_t *pid_left, PID_t *pid_right)
     _pid_left = pid_left;
     _pid_right = pid_right;
 
-    Motor_Stop();
+    Motor_LeftSpeed(0.0f);
+    Motor_RightSpeed(0.0f);
+    Motor_Forward();
 }
 
 void Motor_PosPIDControl(float pos)
@@ -57,11 +59,6 @@ void Motor_FixLenControl(float len)
     }
 
     Motor_Stop();
-    if (len < 0.0f)
-    {
-        Motor_Left_Toggle();
-        Motor_Right_Toggle();
-    }
 }
 
 void Motor_TurnControl(int8_t dir, int8_t forward)
@@ -156,6 +153,8 @@ void Motor_Forward(void)
     motor_mode = 0;
     Motor_Left_Forward();
     Motor_Right_Forward();
+    Motor_LeftSpeed(0.0f);
+    Motor_RightSpeed(0.0f);
 }
 
 void Motor_Backward(void)
@@ -163,6 +162,8 @@ void Motor_Backward(void)
     motor_mode = 1;
     Motor_Left_Backward();
     Motor_Right_Backward();
+    Motor_LeftSpeed(0.0f);
+    Motor_RightSpeed(0.0f);
 }
 
 void Motor_Turn_left(void)
@@ -185,6 +186,8 @@ void Motor_Turn_right(void)
 
 void Motor_Stop(void)
 {
-    Motor_LeftSpeed(0.0f);
-    Motor_RightSpeed(0.0f);
+    Motor_Left_Stop();
+    Motor_Right_Stop();
+    Motor_LeftSpeed(1.0f);
+    Motor_RightSpeed(1.0f);
 }

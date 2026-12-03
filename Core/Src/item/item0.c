@@ -136,11 +136,11 @@ void item0(void)
     // 转向
     if (P == 2)
     {
-        Motor_TurnControl(-1, 0);
+        Motor_TurnControl(-1, 1);
     }
     else if (P == 1)
     {
-        Motor_TurnControl(1, 0);
+        Motor_TurnControl(1, 1);
     }
 
     // 主道行驶

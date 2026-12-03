@@ -76,6 +76,8 @@ void item3(void)
     // 出库
     Motor_Forward();
     Motor_FixLenControl(CAR_SPACING + 5); // 前进一个车长
+
+    Motor_Forward();
     Gray_toPos(&pos, &count);
     while (count < Gray_MAX)
     {
@@ -121,37 +123,37 @@ void item3(void)
                 Motor_PosPIDControl(pos);
             }
         }
-    }
 
-    // 转向进入目标车位
-    if (P_end >= P_start)
-        dir = (P_end & 0x01) ? 1 : -1;
-    else
-        dir = (P_end & 0x01) ? -1 : 1;
-    Motor_TurnControl(dir, (L != 0) ? 1 : 0);
-
-    // 前进直到离开红线
-    i = 0;
-    Motor_Forward();
-    Gray_toPos(&pos, &count);
-    while (i < 32)
-    {
-        Gray_toPos(&pos, &count);
-        Motor_PosPIDControl(pos);
-
-        if (count == 0)
-        {
-            i++;
-            HAL_Delay(0);
-        }
+        // 转向进入目标车位
+        if (P_end >= P_start)
+            dir = (P_end & 0x01) ? 1 : -1;
         else
-        {
-            i = 0;
-        }
-    }
+            dir = (P_end & 0x01) ? -1 : 1;
+        Motor_TurnControl(dir, 1);
 
-    // 前进一个车长
-    Motor_FixLenControl(CAR_SPACING);
+        // 前进直到离开红线
+        i = 0;
+        Motor_Forward();
+        Gray_toPos(&pos, &count);
+        while (i < 32)
+        {
+            Gray_toPos(&pos, &count);
+            Motor_PosPIDControl(pos);
+
+            if (count == 0)
+            {
+                i++;
+                HAL_Delay(0);
+            }
+            else
+            {
+                i = 0;
+            }
+        }
+
+        // 前进一个车长
+        Motor_FixLenControl(CAR_SPACING);
+    }
 
     // 停车
     for (i = 0; i < 16; i++)

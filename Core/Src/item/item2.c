@@ -53,7 +53,7 @@ void item2(void)
             UsDelay(160);
 
             i++;
-            if (i == 64)
+            if (i == 63)
                 usd_left = 170.0f;
         }
 
