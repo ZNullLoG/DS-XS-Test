@@ -27,7 +27,7 @@ float Motor_Init(void)
     HAL_TIM_Base_Start(&Encoder_MR);
 
     // 对齐转速
-    for (i = 0; /*i < 1*/ 0; i++)
+    for (i = 0; i < 1; i++)
     {
         Motor_Left_Forward();
         Motor_Right_Forward();
@@ -61,8 +61,6 @@ float Motor_Init(void)
 
         speed_ratio *= (float)left_count / (float)right_count;
     }
-
-    speed_ratio = 0.91f; // 正式版固定
 
     return speed_ratio;
 }
