@@ -6,7 +6,7 @@
 #include "gray_8way.h"
 #include "PID.h"
 
-#define MOTOR_BASE (float)0.52                // 电机基础速度
+#define MOTOR_BASE (float)0.5                 // 电机基础速度
 #define MOTOR_TURN_L (float)0.5               // 左电机转弯速度
 #define MOTOR_TURN_R (float)0.48              // 右电机转弯速度
 #define MOTOR_TURN_F_L (float)1.0             // 左电机转弯摩擦(1-f)

@@ -74,4 +74,9 @@ void Motor_LeftControl(float rad);
 // len 转动指定步长（单位：rad）
 void Motor_RightControl(float rad);
 
+// 设置电机配速比
+// ratio 右电机:左电机配速比
+// return 当前配速比
+float Motor_SpeedRatio(float ratio);
+
 #endif /* __MOTOR_H */

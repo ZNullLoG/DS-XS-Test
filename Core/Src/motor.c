@@ -31,8 +31,8 @@ float Motor_Init(void)
     {
         Motor_Left_Forward();
         Motor_Right_Forward();
-        Motor_LeftSpeed(0.52f);
-        Motor_RightSpeed(0.52f);
+        Motor_LeftSpeed(0.5f);
+        Motor_RightSpeed(0.5f);
         HAL_Delay(300 - 1);
 
         // 定时器计数器复位
@@ -154,4 +154,12 @@ void Motor_RightControl(float rad)
     } while (current_rad < rad);
 
     Motor_RightSpeed(0.0f);
+}
+
+float Motor_SpeedRatio(float ratio)
+{
+    if (ratio > 0.0f)
+        speed_ratio = ratio;
+
+    return speed_ratio;
 }

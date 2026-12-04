@@ -9,13 +9,13 @@ static inline void start(void)
 {
     uint8_t i;
     uint8_t key = 0;
-    uint8_t mode = 0;
     uint64_t time = 0;
     float len;
+    float speed_ratio = 0.9f;
     PID_t pid_motor_left, pid_motor_right;
 
-    PID_Init(&pid_motor_left, 0.15f, 0.0f, 0.6f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
-    PID_Init(&pid_motor_right, 0.15f, 0.0f, 0.6f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_left, 0.12f, 0.0f, 0.0f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_right, 0.12f, 0.0f, 0.0f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
 
     // 初始化
     Us_Init();
@@ -33,44 +33,38 @@ static inline void start(void)
     OLED_Clear();
     OLED_Refresh();
 
-    HAL_Delay(2000);
+    HAL_Delay(2000 - 1);
     OLED_ShowNum(16, 48, Motor_Init() * 1000, 4);
+    HAL_Delay(300 - 1);
+    Motor_SpeedRatio(speed_ratio);
     Motor_PathFind_Init(&pid_motor_left, &pid_motor_right);
 
     // Test
     float speedL = 0.0f, speedR = 0.0f, pos = 0.0f;
     uint8_t count = 0;
     key = Key_Scan();
+    Motor_Forward();
     while (!(key & KEY_WKUP_Scan))
     {
         if (key == KEY0_Scan)
         {
-            Motor_Forward();
-            mode = 0;
+            speed_ratio -= 0.01f;
+            OLED_ShowNum(16, 48, Motor_SpeedRatio(speed_ratio) * 1000, 4);
         }
         else if (key == KEY1_Scan)
         {
-            Motor_Turn_left();
-            mode = 1;
+            speed_ratio += 0.01f;
+            OLED_ShowNum(16, 48, Motor_SpeedRatio(speed_ratio) * 1000, 4);
         }
 
         key = Key_Scan();
 
         // Pos-PID
-
         time = Us_Get();
         Gray_toPos(&pos, &count);
 
-        if (mode == 0)
-        {
-            speedL = MOTOR_BASE + PID(&pid_motor_left, pos, 0);
-            speedR = MOTOR_BASE + PID(&pid_motor_right, -pos, 0);
-        }
-        else
-        {
-            speedL = MOTOR_TURN_L;
-            speedR = MOTOR_TURN_R;
-        }
+        speedL = MOTOR_BASE + PID(&pid_motor_left, pos, 0);
+        speedR = MOTOR_BASE + PID(&pid_motor_right, -pos, 0);
 
         Motor_LeftSpeed(speedL);
         Motor_RightSpeed(speedR);
