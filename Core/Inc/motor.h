@@ -5,6 +5,7 @@
 
 extern TIM_HandleTypeDef htim2;
 extern TIM_HandleTypeDef htim4;
+extern TIM_HandleTypeDef htim6;
 extern TIM_HandleTypeDef htim9;
 
 #define MOTOR_PWM_MAX (uint16_t)(1680 - 1)              // 电机最大速度(PWM)
@@ -65,6 +66,9 @@ float Motor_GetLeftRad(void);
 
 // 获取右电机编码器步值(rad)
 float Motor_GetRightRad(void);
+
+// 速度环周期回调(由定时中断调用)
+void Motor_AutoSpeed(TIM_HandleTypeDef *htim);
 
 // 左电机控制模式
 // len 转动指定步长（单位：rad）
