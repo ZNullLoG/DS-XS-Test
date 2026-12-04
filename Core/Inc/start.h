@@ -11,11 +11,11 @@ static inline void start(void)
     uint8_t key = 0;
     uint64_t time = 0;
     float len;
-    float speed_ratio = 0.9f;
+    float speed_ratio = 0.82f;
     PID_t pid_motor_left, pid_motor_right;
 
-    PID_Init(&pid_motor_left, 0.12f, 0.0f, 0.0f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
-    PID_Init(&pid_motor_right, 0.12f, 0.0f, 0.0f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_left, 0.15f, 0.0f, 0.0f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_right, 0.15f, 0.0f, 0.0f, 0.025f, 0.5f, 0.0f, 0.5f, -0.3f, 0.3f);
 
     // 初始化
     Us_Init();
@@ -35,7 +35,6 @@ static inline void start(void)
 
     HAL_Delay(2000 - 1);
     OLED_ShowNum(16, 48, Motor_Init() * 1000, 4);
-    HAL_Delay(300 - 1);
     Motor_SpeedRatio(speed_ratio);
     Motor_PathFind_Init(&pid_motor_left, &pid_motor_right);
 
