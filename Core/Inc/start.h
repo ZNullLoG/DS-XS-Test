@@ -18,8 +18,8 @@ static inline void start(void)
     float len;
     float speed_ratio_k = 0.875f;
 
-    PID_Init(&pid_motor_left, 0.11f, 0.0f, 0.45f, 0.0125f, 1.0f, 0.0f, 0.0f, -0.3f, 0.3f);
-    PID_Init(&pid_motor_right, 0.11f, 0.0f, 0.45f, 0.0125f, 1.0f, 0.0f, 0.0f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_left, 0.11f, 0.1f, 0.45f, 0.0125f, 1.0f, 0.25f, 0.0f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_right, 0.11f, 0.1f, 0.45f, 0.0125f, 1.0f, 0.25f, 0.0f, -0.3f, 0.3f);
 
     // 初始化
     Us_Init();
