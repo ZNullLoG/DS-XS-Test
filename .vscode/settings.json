@@ -14,5 +14,6 @@
         "USDR",
         "WKUP"
     ],
-    "C_Cpp.default.compilerPath": ""
+    "C_Cpp.default.compilerPath": "",
+    "cmake.sourceDirectory": "D:/University/实验室/小车入库/DS-XS-Test/Drivers/CMSIS/NN"
 }
