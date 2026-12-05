@@ -1,6 +1,7 @@
 #include "motor.h"
 
-static float speed_ratio = 1.0f; // 电机配速比例: 右电机:左电机
+static float speed_ratio_k = 1.0f; // 电机配速比例: 右电机:左电机
+static int16_t speed_ratio_b = 0; // 电机配速偏移: 右电机:左电机
 
 float Motor_Init(void)
 {
@@ -48,21 +49,20 @@ float Motor_Init(void)
         Motor_LeftSpeed(0.0f);
         Motor_RightSpeed(0.0f);
 
-        if (left_count == 0 || right_count == 0)
+        if (left_count == 0.0f || right_count == 0.0f)
         {
-            Error_Handler();
             return 0.0f;
         }
 
-        if (left_count < 0)
+        if (left_count < 0.0f)
             left_count = -left_count;
-        if (right_count < 0)
+        if (right_count < 0.0f)
             right_count = -right_count;
 
-        speed_ratio *= (float)left_count / (float)right_count;
+        speed_ratio_k *= (float)left_count / (float)right_count;
     }
 
-    return speed_ratio;
+    return speed_ratio_k;
 }
 
 void Motor_LeftSpeed(float speed)
@@ -88,7 +88,7 @@ void Motor_RightSpeed(float speed)
     if (speed < MOTOR_MIN)
         s = 0;
     else
-        s = speed * speed_ratio * MOTOR_PWM_MAX;
+        s = speed * speed_ratio_k * MOTOR_PWM_MAX + speed_ratio_b;
 
     if (s > MOTOR_PWM_MAX)
         s = MOTOR_PWM_MAX;
@@ -156,10 +156,12 @@ void Motor_RightControl(float rad)
     Motor_RightSpeed(0.0f);
 }
 
-float Motor_SpeedRatio(float ratio)
+float Motor_SpeedRatio(float ratio_k, int16_t ratio_b)
 {
-    if (ratio > 0.0f)
-        speed_ratio = ratio;
+    if (ratio_k > 0.0f)
+        speed_ratio_k = ratio_k;
 
-    return speed_ratio;
+    speed_ratio_b = ratio_b;
+
+    return speed_ratio_k;
 }

@@ -118,7 +118,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
         dir = dir > 0 ? dir - 1 : dir + 1;
 
         // 对齐路径
-        Gray_toPos(&pos, &count);
+        Gray_toPos_Fast(&pos, &count);
         while ((pos > 0.0f ? pos : -pos) > 0.125f)
         {
             /*
@@ -136,7 +136,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
             Motor_Stop();
             HAL_Delay(10 - 1);
 
-            Gray_toPos(&pos, &count);
+            Gray_toPos_Fast(&pos, &count);
         }
 
         // 准备第二次旋转

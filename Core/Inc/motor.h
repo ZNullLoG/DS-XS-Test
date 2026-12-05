@@ -75,8 +75,9 @@ void Motor_LeftControl(float rad);
 void Motor_RightControl(float rad);
 
 // 设置电机配速比
-// ratio 右电机:左电机配速比
+// ratio 右电机/左电机配速比
+// ratio_b 右电机-左电机配速偏移
 // return 当前配速比
-float Motor_SpeedRatio(float ratio);
+float Motor_SpeedRatio(float ratio_k, int16_t ratio_b);
 
 #endif /* __MOTOR_H */
