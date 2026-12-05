@@ -7,17 +7,19 @@
 
 #define MOTOR_SPEED_RATIO_D (int16_t)-160 // 电机配速比例: 右电机:左电机
 
+static PID_t pid_motor_left, pid_motor_right;
+
 static inline void start(void)
 {
     uint16_t i = 0;
     uint8_t key = 0;
+    uint8_t usd = 0;
     uint64_t time = 0;
     float len;
-    float speed_ratio_k = 0.93f;
-    PID_t pid_motor_left, pid_motor_right;
+    float speed_ratio_k = 1.015f;
 
-    PID_Init(&pid_motor_left, 0.046f, 0.0f, 0.048f, 0.0125f, 1.0f, 0.0f, 0.0f, -0.3f, 0.3f);
-    PID_Init(&pid_motor_right, 0.046f, 0.0f, 0.048f, 0.0125f, 1.0f, 0.0f, 0.0f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_left, 0.11f, 0.0f, 0.45f, 0.0125f, 1.0f, 0.0f, 0.0f, -0.3f, 0.3f);
+    PID_Init(&pid_motor_right, 0.11f, 0.0f, 0.45f, 0.0125f, 1.0f, 0.0f, 0.0f, -0.3f, 0.3f);
 
     // 初始化
     Us_Init();
@@ -75,7 +77,16 @@ static inline void start(void)
         if (i > 2000)
         {
             // USD
-            USD_R(&len);
+            if (usd == 0)
+            {
+                USD_R(&len);
+                usd = 1;
+            }
+            else
+            {
+                USD_L(&len);
+                usd = 0;
+            }
             USD_Start();
 
             i = 0;

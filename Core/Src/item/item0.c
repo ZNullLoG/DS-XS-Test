@@ -3,6 +3,8 @@
 #include "led.h"
 #include "motor_path_find.h"
 
+#include "start.h"
+
 void item0(void)
 {
     uint8_t P = 0;            // 位置参数，范围 0~6, 单数左，双数右
@@ -10,6 +12,9 @@ void item0(void)
     uint8_t count = 0;        // 探头计数值
     uint8_t key = Key_Scan(); // 按键值
     uint8_t i;                // 用于循环
+    float left_len = 0;       // 左电机编码器步长总数
+    float right_len = 0;      // 右电机编码器步长总数
+    float enc;                // 编码器读数缓冲
 
     OLED_ShowString(16, 48, "P:0 //////");
     OLED_Refresh();
@@ -107,11 +112,18 @@ void item0(void)
     // 回到主道
     Motor_Backward();
     Motor_FixLenControl(CAR_SPACING + 5); // 后退一个车长
+    Motor_Backward();
     Gray_toPos(&pos, &count);
-    while (count < Gray_MAX - 1)
+    while (count < Gray_MAX) // 定长控制
     {
-        Gray_toPos(&pos, &count);
-        Motor_PosPIDControl(pos);
+        enc = Motor_GetLeftRad();
+        left_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_LEN;
+        enc = Motor_GetRightRad();
+        right_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_LEN;
+
+        // 计算输出
+        Motor_LeftSpeed((MOTOR_BASE - MOTOR_MIN) + MOTOR_MIN * 0.9f + MOTOR_BASE * PID(&pid_motor_left, (left_len - right_len) / 6.0f, 0.0f));
+        Motor_RightSpeed((MOTOR_BASE - MOTOR_MIN) + MOTOR_MIN * 0.9f + MOTOR_BASE * PID(&pid_motor_right, (right_len - left_len) / 6.0f, 0.0f));
     }
 
     // 回退修正

@@ -54,8 +54,8 @@ void Motor_FixLenControl(float len)
         right_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_LEN;
 
         // 计算输出
-        Motor_LeftSpeed((MOTOR_BASE - MOTOR_MIN) * (1.0f - left_len / len_abs) + MOTOR_MIN);
-        Motor_RightSpeed((MOTOR_BASE - MOTOR_MIN) * (1.0f - right_len / len_abs) + MOTOR_MIN);
+        Motor_LeftSpeed((MOTOR_BASE - MOTOR_MIN) * (1.0f - left_len / len_abs) + MOTOR_MIN * 0.9f + MOTOR_BASE * PID(_pid_left, (left_len - right_len) / 7.0f, 0.0f));
+        Motor_RightSpeed((MOTOR_BASE - MOTOR_MIN) * (1.0f - right_len / len_abs) + MOTOR_MIN * 0.9f + MOTOR_BASE * PID(_pid_right, (right_len - left_len) / 7.0f, 0.0f));
     }
 
     Motor_Stop();
@@ -151,19 +151,19 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
 void Motor_Forward(void)
 {
     motor_mode = 0;
-    Motor_Left_Forward();
-    Motor_Right_Forward();
     Motor_LeftSpeed(0.0f);
     Motor_RightSpeed(0.0f);
+    Motor_Left_Forward();
+    Motor_Right_Forward();
 }
 
 void Motor_Backward(void)
 {
     motor_mode = 1;
-    Motor_Left_Backward();
-    Motor_Right_Backward();
     Motor_LeftSpeed(0.0f);
     Motor_RightSpeed(0.0f);
+    Motor_Left_Backward();
+    Motor_Right_Backward();
 }
 
 void Motor_Turn_left(void)
@@ -190,4 +190,8 @@ void Motor_Stop(void)
     Motor_Right_Stop();
     Motor_LeftSpeed(1.0f);
     Motor_RightSpeed(1.0f);
+
+    HAL_Delay(10 - 1);
+    Motor_LeftSpeed(0.0f);
+    Motor_RightSpeed(0.0f);
 }
