@@ -98,6 +98,13 @@ void item3(void)
     Gray_toPos(&pos, &count);
     while (L > 0)
     {
+        // 跨过分叉口
+        while (count < Gray_MAX)
+        {
+            Gray_toPos(&pos, &count);
+            Motor_PosPIDControl(pos);
+        }
+
         // 分叉口，仅计数一次
         L--;
         while (count > Gray_MAX - 2)
@@ -107,12 +114,6 @@ void item3(void)
         }
 
         HAL_Delay(80 - 1);
-
-        while (count < Gray_MAX)
-        {
-            Gray_toPos(&pos, &count);
-            Motor_PosPIDControl(pos);
-        }
     }
 
     // 转向进入目标车位

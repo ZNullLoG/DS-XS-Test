@@ -125,6 +125,7 @@ void item0(void)
         Motor_LeftSpeed((MOTOR_BASE - MOTOR_MIN) + MOTOR_MIN * 0.9f + MOTOR_BASE * PID(&pid_motor_left, (left_len - right_len) / 6.0f, 0.0f));
         Motor_RightSpeed((MOTOR_BASE - MOTOR_MIN) + MOTOR_MIN * 0.9f + MOTOR_BASE * PID(&pid_motor_right, (right_len - left_len) / 6.0f, 0.0f));
     }
+    Motor_Stop();
 
     // 回退修正
     /*
