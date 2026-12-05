@@ -48,7 +48,7 @@ TIM_HandleTypeDef htim4;
 TIM_HandleTypeDef htim9;
 
 /* USER CODE BEGIN PV */
-
+PID_t pid_motor_left, pid_motor_right;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/

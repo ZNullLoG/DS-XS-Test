@@ -1,7 +1,7 @@
 #include "motor.h"
 
 static float speed_ratio_k = 1.0f; // 电机配速比例: 右电机:左电机
-static int16_t speed_ratio_b = 0; // 电机配速偏移: 右电机:左电机
+static int16_t speed_ratio_b = 0;  // 电机配速偏移: 右电机:左电机
 
 float Motor_Init(void)
 {
@@ -69,8 +69,10 @@ void Motor_LeftSpeed(float speed)
 {
     uint16_t s;
 
-    if (speed < MOTOR_MIN)
+    if (speed < MOTOR_MIN / 2)
         s = 0;
+    else if (speed < MOTOR_MIN)
+        s = MOTOR_MIN * MOTOR_PWM_MAX;
     else
         s = speed * MOTOR_PWM_MAX;
 
@@ -85,8 +87,10 @@ void Motor_RightSpeed(float speed)
 {
     uint16_t s;
 
-    if (speed < MOTOR_MIN)
+    if (speed < MOTOR_MIN / 2)
         s = 0;
+    else if (speed < MOTOR_MIN)
+        s = MOTOR_MIN * MOTOR_PWM_MAX;
     else
         s = speed * speed_ratio_k * MOTOR_PWM_MAX + speed_ratio_b;
 

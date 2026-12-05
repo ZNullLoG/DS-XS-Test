@@ -7,7 +7,7 @@
 
 #define MOTOR_SPEED_RATIO_D (int16_t)0 // 电机配速比例: 右电机:左电机
 
-static PID_t pid_motor_left, pid_motor_right;
+extern PID_t pid_motor_left, pid_motor_right;
 
 static inline void start(void)
 {
@@ -16,7 +16,7 @@ static inline void start(void)
     uint8_t usd = 0;
     uint64_t time = 0;
     float len;
-    float speed_ratio_k = 0.9f;
+    float speed_ratio_k = 0.875f;
 
     PID_Init(&pid_motor_left, 0.11f, 0.0f, 0.45f, 0.0125f, 1.0f, 0.0f, 0.0f, -0.3f, 0.3f);
     PID_Init(&pid_motor_right, 0.11f, 0.0f, 0.45f, 0.0125f, 1.0f, 0.0f, 0.0f, -0.3f, 0.3f);

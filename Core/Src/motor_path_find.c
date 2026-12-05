@@ -53,9 +53,9 @@ void Motor_FixLenControl(float len)
         enc = Motor_GetRightRad();
         right_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_LEN;
 
-        // 计算输出
-        Motor_LeftSpeed((MOTOR_BASE - MOTOR_MIN) * (1.0f - left_len / len_abs) + MOTOR_MIN * 0.9f + MOTOR_BASE * PID(_pid_left, (left_len - right_len) / 7.0f, 0.0f));
-        Motor_RightSpeed((MOTOR_BASE - MOTOR_MIN) * (1.0f - right_len / len_abs) + MOTOR_MIN * 0.9f + MOTOR_BASE * PID(_pid_right, (right_len - left_len) / 7.0f, 0.0f));
+        // 计算输出（行程多的一侧减速，负反馈纠正直行偏差）
+        Motor_LeftSpeed((MOTOR_BASE - MOTOR_MIN) * (1.0f - left_len / len_abs) * 0.9f + MOTOR_MIN + MOTOR_BASE * PID(_pid_left, (right_len - left_len) / 7.0f, 0.0f));
+        Motor_RightSpeed((MOTOR_BASE - MOTOR_MIN) * (1.0f - right_len / len_abs) * 0.9f + MOTOR_MIN + MOTOR_BASE * PID(_pid_right, (left_len - right_len) / 7.0f, 0.0f));
     }
 
     Motor_Stop();
@@ -115,9 +115,11 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
             }
         }
 
+        Motor_Stop();
         dir = dir > 0 ? dir - 1 : dir + 1;
 
         // 对齐路径
+        HAL_Delay(50 - 1);
         Gray_toPos_Fast(&pos, &count);
         while ((pos > 0.0f ? pos : -pos) > 0.125f)
         {
@@ -134,7 +136,7 @@ void Motor_TurnControl(int8_t dir, int8_t forward)
 
             HAL_Delay(15 - 1);
             Motor_Stop();
-            HAL_Delay(10 - 1);
+            HAL_Delay(20 - 1);
 
             Gray_toPos_Fast(&pos, &count);
         }

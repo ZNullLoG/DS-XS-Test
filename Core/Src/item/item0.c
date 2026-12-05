@@ -113,17 +113,21 @@ void item0(void)
     Motor_Backward();
     Motor_FixLenControl(CAR_SPACING + 5); // 后退一个车长
     Motor_Backward();
+    Motor_GetLeftEncoder();  // 清零
+    Motor_GetRightEncoder(); // 清零
     Gray_toPos(&pos, &count);
-    while (count < Gray_MAX) // 定长控制
+    while (count < Gray_MAX - 2) // 定长控制
     {
         enc = Motor_GetLeftRad();
         left_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_LEN;
         enc = Motor_GetRightRad();
         right_len += (enc > 0 ? enc : -enc) * MOTOR_ENCODER_LEN;
 
-        // 计算输出
-        Motor_LeftSpeed((MOTOR_BASE - MOTOR_MIN) + MOTOR_MIN * 0.9f + MOTOR_BASE * PID(&pid_motor_left, (left_len - right_len) / 6.0f, 0.0f));
-        Motor_RightSpeed((MOTOR_BASE - MOTOR_MIN) + MOTOR_MIN * 0.9f + MOTOR_BASE * PID(&pid_motor_right, (right_len - left_len) / 6.0f, 0.0f));
+        // 计算输出（行程多的一侧减速，负反馈纠正倒车方向）
+        Motor_LeftSpeed((MOTOR_BASE - MOTOR_MIN) * (1.0f - left_len / 40.0f) * 0.95f + MOTOR_MIN + MOTOR_BASE * PID(&pid_motor_left, (right_len - left_len) / 4.0f, 0.0f));
+        Motor_RightSpeed((MOTOR_BASE - MOTOR_MIN) * (1.0f - right_len / 40.0f) * 0.95f + MOTOR_MIN + MOTOR_BASE * PID(&pid_motor_right, (left_len - right_len) / 4.0f, 0.0f));
+
+        Gray_toPos(&pos, &count);
     }
     Motor_Stop();
 
